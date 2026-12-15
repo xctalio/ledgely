@@ -16,9 +16,9 @@ export default async function SettingsPage() {
   const initial = (displayName || email).charAt(0).toUpperCase() || 'T';
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
-      <div className="border-b border-zinc-200 pb-6 dark:border-zinc-800">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-600 dark:text-emerald-400">
+    <div className="mx-auto max-w-3xl space-y-8 animate-in fade-in duration-300">
+      <div className="border-b border-black/[0.08] pb-6 dark:border-white/[0.08]">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
           Preferences
         </p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
@@ -29,16 +29,16 @@ export default async function SettingsPage() {
         </p>
       </div>
 
-      <section className="rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-none">
-        <div className="border-b border-zinc-200 p-5 dark:border-zinc-800 sm:p-6">
-          <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">Profile</h2>
+      <section style={{ '--delay': '60ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl">
+        <div className="border-b border-black/[0.08] p-5 dark:border-white/[0.08] sm:p-6">
+          <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">Profile</h2>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             Manage your profile picture and account identity.
           </p>
         </div>
         <div className="space-y-6 p-5 sm:p-6">
           <ProfilePictureForm email={email} initial={initial} />
-          <div className="border-t border-zinc-200 pt-6 dark:border-zinc-800">
+          <div className="border-t border-black/[0.08] pt-6 dark:border-white/[0.08]">
             <ProfileNameForm currentName={displayName} email={email} />
           </div>
         </div>

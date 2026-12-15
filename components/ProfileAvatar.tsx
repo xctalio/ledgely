@@ -40,7 +40,7 @@ export function ProfileAvatar({ email, initial }: ProfileAvatarProps) {
   return (
     <Link
       href="/settings"
-      className="group relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-200 text-xs font-bold text-zinc-700 transition hover:ring-2 hover:ring-zinc-400 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:ring-zinc-600"
+      className="group relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-black/10 bg-black/[0.06] text-xs font-bold text-zinc-900 transition hover:ring-2 hover:ring-black/20 dark:border-white/15 dark:bg-white/[0.1] dark:text-white dark:hover:ring-white/30"
       title="Open profile settings"
       aria-label="Open profile settings"
     >
@@ -49,7 +49,7 @@ export function ProfileAvatar({ email, initial }: ProfileAvatarProps) {
       ) : (
         <span>{initial}</span>
       )}
-      <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-[9px] text-white opacity-0 transition group-hover:opacity-100">
+      <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-[9px] text-white opacity-0 transition group-hover:opacity-100">
         View
       </span>
     </Link>
@@ -102,7 +102,7 @@ export function ProfilePictureForm({ email, initial }: Omit<ProfileAvatarProps, 
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="group relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl bg-zinc-200 text-2xl font-bold text-zinc-700 transition hover:ring-2 hover:ring-zinc-400 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:ring-zinc-600"
+        className="glass-surface-subtle group relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl text-2xl font-bold text-zinc-900 transition hover:ring-2 hover:ring-black/20 dark:text-white dark:hover:ring-white/30"
         title="Upload profile picture"
         aria-label="Upload profile picture"
       >
@@ -111,7 +111,7 @@ export function ProfilePictureForm({ email, initial }: Omit<ProfileAvatarProps, 
         ) : (
           <span>{initial}</span>
         )}
-        <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-[9px] text-white opacity-0 transition group-hover:opacity-100">
+        <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-[10px] font-medium text-white opacity-0 transition group-hover:opacity-100">
           Change
         </span>
       </button>
@@ -123,23 +123,27 @@ export function ProfilePictureForm({ email, initial }: Omit<ProfileAvatarProps, 
         className="hidden"
       />
       <div className="space-y-2">
-        <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">Profile picture</p>
+        <p className="text-sm font-semibold text-zinc-950 dark:text-white">Profile picture</p>
         <p className="text-xs text-zinc-500 dark:text-zinc-400">JPG, PNG, or GIF. Maximum 2 MB.</p>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => inputRef.current?.click()} className="rounded-lg bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-700 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200">
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            className="rounded-xl bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+          >
             {avatar ? 'Change picture' : 'Upload picture'}
           </button>
           {avatar && (
-        <button
-          type="button"
-          onClick={removeAvatar}
-          className="rounded-lg border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-600 transition hover:border-rose-300 hover:text-rose-600 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-rose-500 dark:hover:text-rose-400"
-          title="Remove profile picture"
-          aria-label="Remove profile picture"
-        >
-          Remove
-        </button>
-      )}
+            <button
+              type="button"
+              onClick={removeAvatar}
+              className="glass-button rounded-xl px-3.5 py-2 text-xs font-medium hover:border-rose-500/40 hover:text-rose-600 dark:hover:text-rose-400"
+              title="Remove profile picture"
+              aria-label="Remove profile picture"
+            >
+              Remove
+            </button>
+          )}
         </div>
         {error && <p className="text-xs text-rose-500">{error}</p>}
       </div>

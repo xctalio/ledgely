@@ -81,7 +81,7 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
   return (
     <>
       {/* ─── MOBILE TOP BAR ─── */}
-      <header className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 h-14 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800">
+      <header className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 h-14 bg-white/75 dark:bg-black/65 backdrop-blur-2xl border-b border-black/[0.08] dark:border-white/[0.09]">
         <Link href="/dashboard" className="flex items-center gap-2">
           <BrandLogo size="sm" className="rounded-lg" />
           <span className="text-base font-bold tracking-tight text-zinc-950 dark:text-white">Ledgely</span>
@@ -90,7 +90,7 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 transition"
+          className="glass-button p-2 rounded-xl"
           aria-label="Toggle menu"
         >
           {mobileMenuOpen ? (
@@ -118,8 +118,9 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
         className={`
           fixed md:sticky top-0 bottom-0 left-0 z-50
           ${collapsed ? 'md:w-[76px]' : 'w-64 md:w-64'} h-screen
-          bg-white/95 dark:bg-zinc-950/95 md:bg-white/90 md:dark:bg-zinc-950/90 backdrop-blur-xl
-          border-r border-zinc-200 dark:border-zinc-800
+          bg-white/78 dark:bg-black/60 md:bg-white/65 md:dark:bg-white/[0.03] backdrop-blur-2xl
+          border-r border-black/[0.08] dark:border-white/[0.09]
+          shadow-[8px_0_32px_rgba(0,0,0,0.03)] dark:shadow-[8px_0_40px_rgba(0,0,0,0.45)]
           flex flex-col justify-between
           transition-[width,transform] duration-200 ease-out will-change-[width] overflow-visible
           ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
@@ -131,7 +132,7 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
           <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between'} px-2 pt-2`}>
             <Link href="/dashboard" className="flex items-center gap-2.5 group">
               <BrandLogo size="md" className="group-hover:scale-105 transition-transform" />
-              <div className={`overflow-hidden transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0' : 'relative opacity-100'}`}>
+              <div className={`overflow-hidden transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0 pointer-events-none' : 'relative opacity-100'}`}>
                 <span className="text-base font-bold tracking-tight text-zinc-950 dark:text-white block leading-none">
                   Ledgely
                 </span>
@@ -144,10 +145,10 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
             <button
               type="button"
               onClick={() => setCollapsed(!collapsed)}
-              className="hidden md:flex absolute -right-3 top-10 w-6 h-6 items-center justify-center rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white shadow-sm transition"
+              className="hidden md:flex absolute -right-3 top-10 w-6 h-6 items-center justify-center rounded-full border border-black/10 bg-white/90 text-zinc-500 shadow-sm backdrop-blur-xl transition hover:text-zinc-950 dark:border-white/15 dark:bg-zinc-900/90 dark:text-zinc-400 dark:hover:text-white"
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
-              <svg className={`w-3.5 h-3.5 transition-transform ${collapsed ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className={`w-3.5 h-3.5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${collapsed ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
             </button>
@@ -156,7 +157,7 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="md:hidden p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900"
+              className="md:hidden p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -170,18 +171,20 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
               href="/trades/new"
               onClick={handleLinkClick}
               title={collapsed ? 'Log New Trade' : undefined}
-              className={`flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-semibold text-xs tracking-tight active:scale-[0.98] transition-all ${collapsed ? 'md:px-0' : ''}`}
+              className={`glass-sheen flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-semibold text-xs tracking-tight shadow-md shadow-black/10 dark:shadow-white/5 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 ${collapsed ? 'md:px-0' : ''}`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
               </svg>
-              <span className={`whitespace-nowrap transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0' : 'relative opacity-100'}`}>Log New Trade</span>
+              <span className={`whitespace-nowrap transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0 pointer-events-none' : 'relative opacity-100'}`}>
+                Log New Trade
+              </span>
             </Link>
           </div>
 
           {/* Navigation Items */}
           <nav className="flex flex-col gap-1 px-1">
-            <span className={`text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider px-3 mb-1 transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0' : 'relative opacity-100'}`}>
+            <span className={`text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider px-3 mb-1 transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0 pointer-events-none' : 'relative opacity-100'}`}>
               Main Menu
             </span>
             {navItems.map((item) => {
@@ -190,7 +193,13 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
               if (item.href === '/trades') {
                 return (
                   <div key={item.href} className="relative group">
-                    <div className={`flex items-center rounded-xl transition-all ${isJournalActive ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900'}`}>
+                    <div
+                      className={`flex items-center rounded-xl border transition-all ${
+                        isJournalActive
+                          ? 'border-black/[0.08] bg-black/[0.055] text-zinc-950 shadow-sm dark:border-white/[0.12] dark:bg-white/[0.08] dark:text-white'
+                          : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'
+                      }`}
+                    >
                       <Link
                         href={item.href}
                         onClick={handleLinkClick}
@@ -200,7 +209,9 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
                         <span className={`shrink-0 ${isJournalActive ? 'text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
                           {item.icon}
                         </span>
-                        <span className={`whitespace-nowrap transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0' : 'relative opacity-100 truncate'}`}>{item.label}</span>
+                        <span className={`whitespace-nowrap transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0 pointer-events-none' : 'relative opacity-100 truncate'}`}>
+                          {item.label}
+                        </span>
                       </Link>
                       <button
                         type="button"
@@ -214,24 +225,48 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
                       </button>
                     </div>
                     {journalOpen && !collapsed && (
-                      <div className="ml-7 mt-1 border-l border-zinc-200 dark:border-zinc-800 pl-3 space-y-1">
-                        <Link href="/trades" onClick={handleLinkClick} className="block rounded-lg px-3 py-2 text-xs text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-950 dark:hover:text-white">
+                      <div className="animate-enter-up ml-7 mt-1 border-l border-black/10 dark:border-white/10 pl-3 space-y-1">
+                        <Link
+                          href="/trades"
+                          onClick={handleLinkClick}
+                          className={`block rounded-lg px-3 py-2 text-xs transition ${
+                            pathname === '/trades'
+                              ? 'bg-black/[0.05] font-medium text-zinc-950 dark:bg-white/[0.08] dark:text-white'
+                              : 'text-zinc-500 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] hover:text-zinc-950 dark:hover:text-white'
+                          }`}
+                        >
                           All Trades
                         </Link>
-                        <Link href="/trades/new" onClick={handleLinkClick} className="block rounded-lg px-3 py-2 text-xs text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-950 dark:hover:text-white">
+                        <Link
+                          href="/trades/new"
+                          onClick={handleLinkClick}
+                          className={`block rounded-lg px-3 py-2 text-xs transition ${
+                            pathname === '/trades/new'
+                              ? 'bg-black/[0.05] font-medium text-zinc-950 dark:bg-white/[0.08] dark:text-white'
+                              : 'text-zinc-500 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] hover:text-zinc-950 dark:hover:text-white'
+                          }`}
+                        >
                           New Trade
                         </Link>
-                        <Link href="/gallery" onClick={handleLinkClick} className="block rounded-lg px-3 py-2 text-xs text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-950 dark:hover:text-white">
+                        <Link
+                          href="/gallery"
+                          onClick={handleLinkClick}
+                          className={`block rounded-lg px-3 py-2 text-xs transition ${
+                            pathname.startsWith('/gallery')
+                              ? 'bg-black/[0.05] font-medium text-zinc-950 dark:bg-white/[0.08] dark:text-white'
+                              : 'text-zinc-500 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] hover:text-zinc-950 dark:hover:text-white'
+                          }`}
+                        >
                           Trade Gallery
                         </Link>
                       </div>
                     )}
                     {collapsed && (
-                      <div className="pointer-events-none absolute left-full top-0 z-50 ml-3 hidden w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-2 shadow-xl group-hover:block">
+                      <div className="glass-surface animate-enter-scale absolute left-full top-0 z-50 ml-3 hidden w-40 rounded-xl p-2 group-hover:block">
                         <p className="px-2 py-1 text-xs font-semibold text-zinc-950 dark:text-white">{item.label}</p>
-                        <Link href="/trades" className="mt-1 block rounded-lg px-2 py-1.5 text-xs text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white">All Trades</Link>
-                        <Link href="/trades/new" className="block rounded-lg px-2 py-1.5 text-xs text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white">New Trade</Link>
-                        <Link href="/gallery" className="block rounded-lg px-2 py-1.5 text-xs text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white">Trade Gallery</Link>
+                        <Link href="/trades" className="mt-1 block rounded-lg px-2 py-1.5 text-xs text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] hover:text-zinc-950 dark:hover:text-white">All Trades</Link>
+                        <Link href="/trades/new" className="block rounded-lg px-2 py-1.5 text-xs text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] hover:text-zinc-950 dark:hover:text-white">New Trade</Link>
+                        <Link href="/gallery" className="block rounded-lg px-2 py-1.5 text-xs text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] hover:text-zinc-950 dark:hover:text-white">Trade Gallery</Link>
                       </div>
                     )}
                   </div>
@@ -245,19 +280,21 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
                   onClick={handleLinkClick}
                   title={collapsed ? item.label : undefined}
                   className={`
-                    flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-all
+                    group flex items-center gap-3 px-3 py-2.5 rounded-xl border text-xs font-medium transition-all duration-200
                     ${collapsed ? 'justify-center' : ''}
                     ${
                       isActive
-                        ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-950 dark:text-white font-semibold'
-                        : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900'
+                        ? 'border-black/[0.08] bg-black/[0.055] text-zinc-950 font-semibold shadow-sm dark:border-white/[0.12] dark:bg-white/[0.08] dark:text-white'
+                        : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'
                     }
                   `}
                 >
-                  <span className={`shrink-0 ${isActive ? 'text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
+                  <span className={`shrink-0 transition-transform duration-200 group-hover:scale-110 ${isActive ? 'text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
                     {item.icon}
                   </span>
-                  <span className={`whitespace-nowrap transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0' : 'relative opacity-100'}`}>{item.label}</span>
+                  <span className={`whitespace-nowrap transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0 pointer-events-none' : 'relative opacity-100'}`}>
+                    {item.label}
+                  </span>
                 </Link>
               );
             })}
@@ -265,16 +302,16 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
         </div>
 
         {/* BOTTOM SECTION: USER PROFILE & LOGOUT */}
-        <div className="p-4 border-t border-zinc-200 dark:border-zinc-800">
+        <div className="p-4 border-t border-black/[0.08] dark:border-white/[0.08]">
           <div className="flex flex-col gap-2">
             <div className={collapsed ? 'flex justify-center' : ''}>
               <ThemeToggle compact={collapsed} />
             </div>
-            <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between'} p-2 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800`}>
+            <div className={`glass-surface-subtle flex items-center ${collapsed ? 'justify-center' : 'justify-between'} p-2 rounded-xl`}>
               <div className="flex items-center gap-2.5 overflow-hidden">
                 <ProfileAvatar email={userEmail} initial={initial} />
-                <div className={`overflow-hidden transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0' : 'relative opacity-100'}`}>
-                  <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-200 truncate capitalize">
+                <div className={`overflow-hidden transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0 pointer-events-none' : 'relative opacity-100'}`}>
+                  <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate capitalize">
                     {username}
                   </p>
                   <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
@@ -287,7 +324,7 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
               <button
                 onClick={() => logout()}
                 title="Log out"
-                className={`p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-opacity duration-150 ease-out ${collapsed ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+                className={`p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 transition-opacity duration-150 ease-out ${collapsed ? 'pointer-events-none opacity-0 absolute' : 'opacity-100'}`}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path

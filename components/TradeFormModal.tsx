@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { NewTradeInput, TradePosition, TradeResult } from '@/types/trade';
 
 interface TradeFormModalProps {
@@ -12,14 +12,8 @@ interface TradeFormModalProps {
 export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProps) {
   const [pair, setPair] = useState('');
   const [position, setPosition] = useState<TradePosition>('LONG');
-  const [tradeDate, setTradeDate] = useState('');
+  const [tradeDate, setTradeDate] = useState(() => new Date().toISOString().slice(0, 16));
   const [entryPrice, setEntryPrice] = useState<string>('');
-
-  useEffect(() => {
-    if (isOpen && !tradeDate) {
-      setTradeDate(new Date().toISOString().slice(0, 16));
-    }
-  }, [isOpen, tradeDate]);
   const [exitPrice, setExitPrice] = useState<string>('');
   const [size, setSize] = useState<string>('1');
   const [pnl, setPnl] = useState<string>('');
@@ -102,18 +96,18 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-lg bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="animate-enter-scale glass-surface w-full max-w-lg overflow-hidden rounded-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800">
+        <div className="flex items-center justify-between border-b border-black/[0.08] px-6 py-4 dark:border-white/[0.08]">
           <div>
-            <h2 className="text-lg font-bold text-zinc-100">Log New Trade</h2>
-            <p className="text-xs text-zinc-400">Enter the details of your trade execution</p>
+            <h2 className="text-lg font-bold text-zinc-950 dark:text-white">Log New Trade</h2>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">Enter the details of your trade execution</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
+            className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-black/[0.05] hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/[0.08] dark:hover:text-white"
             aria-label="Close modal"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -124,7 +118,7 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
 
         {/* Error Alert */}
         {errorMessage && (
-          <div className="mx-6 mt-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs">
+          <div className="mx-6 mt-4 rounded-xl border border-rose-500/25 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-400">
             {errorMessage}
           </div>
         )}
@@ -134,7 +128,7 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
           {/* Pair & Position */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
                 Asset / Pair
               </label>
               <input
@@ -143,12 +137,12 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
                 value={pair}
                 onChange={(e) => setPair(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-800/80 border border-zinc-700 text-zinc-100 text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition-colors"
+                className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
                 Position
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -160,8 +154,8 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
                   }}
                   className={`py-2 text-xs font-semibold rounded-xl border transition-all ${
                     position === 'LONG'
-                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400'
-                      : 'bg-zinc-800/50 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+                      ? 'border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950'
+                      : 'glass-surface-subtle text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
                   }`}
                 >
                   ▲ LONG / BUY
@@ -174,8 +168,8 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
                   }}
                   className={`py-2 text-xs font-semibold rounded-xl border transition-all ${
                     position === 'SHORT'
-                      ? 'bg-rose-500/20 border-rose-500 text-rose-400'
-                      : 'bg-zinc-800/50 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+                      ? 'border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950'
+                      : 'glass-surface-subtle text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
                   }`}
                 >
                   ▼ SHORT / SELL
@@ -186,7 +180,7 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
 
           {/* Trade Date */}
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
               Trade Date
             </label>
             <input
@@ -194,14 +188,14 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
               value={tradeDate}
               onChange={(e) => setTradeDate(e.target.value)}
               required
-              className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-800/80 border border-zinc-700 text-zinc-100 text-sm focus:outline-none focus:border-zinc-500 transition-colors"
+              className="glass-input w-full rounded-xl px-3.5 py-2.5 text-sm"
             />
           </div>
 
           {/* Entry, Exit, Size */}
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
                 Entry Price
               </label>
               <input
@@ -214,11 +208,11 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
                   recalculatePnl(e.target.value, exitPrice, size, position);
                 }}
                 required
-                className="w-full px-3 py-2 rounded-xl bg-zinc-800/80 border border-zinc-700 text-zinc-100 text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition-colors"
+                className="glass-input w-full rounded-xl px-3 py-2 text-sm placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
                 Exit Price
               </label>
               <input
@@ -231,11 +225,11 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
                   recalculatePnl(entryPrice, e.target.value, size, position);
                 }}
                 required
-                className="w-full px-3 py-2 rounded-xl bg-zinc-800/80 border border-zinc-700 text-zinc-100 text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition-colors"
+                className="glass-input w-full rounded-xl px-3 py-2 text-sm placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
                 Size / Lot
               </label>
               <input
@@ -248,7 +242,7 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
                   recalculatePnl(entryPrice, exitPrice, e.target.value, position);
                 }}
                 required
-                className="w-full px-3 py-2 rounded-xl bg-zinc-800/80 border border-zinc-700 text-zinc-100 text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition-colors"
+                className="glass-input w-full rounded-xl px-3 py-2 text-sm placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
               />
             </div>
           </div>
@@ -256,7 +250,7 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
           {/* PnL & Result */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
                 Net P&amp;L ($ / Pts)
               </label>
               <input
@@ -274,12 +268,12 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
                   }
                 }}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-800/80 border border-zinc-700 text-zinc-100 text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition-colors font-mono"
+                className="glass-input w-full rounded-xl px-3.5 py-2.5 font-mono text-sm placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
                 Outcome
               </label>
               <div className="grid grid-cols-3 gap-1.5">
@@ -290,12 +284,8 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
                     onClick={() => setResult(res)}
                     className={`py-2 text-xs font-semibold rounded-xl border transition-all ${
                       result === res
-                        ? res === 'WIN'
-                          ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400'
-                          : res === 'LOSS'
-                          ? 'bg-rose-500/20 border-rose-500 text-rose-400'
-                          : 'bg-zinc-700/60 border-zinc-500 text-zinc-200'
-                        : 'bg-zinc-800/50 border-zinc-700 text-zinc-400 hover:text-zinc-200'
+                        ? 'border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950'
+                        : 'glass-surface-subtle text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
                     }`}
                   >
                     {res}
@@ -307,7 +297,7 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
 
           {/* Notes */}
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 uppercase tracking-wider mb-1.5">
               Setup Notes / Reflection
             </label>
             <textarea
@@ -315,7 +305,7 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
               placeholder="Setup description, indicator confirmation, rule adherence, emotions..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-800/80 border border-zinc-700 text-zinc-100 text-sm placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition-colors resize-none"
+              className="glass-input w-full resize-none rounded-xl px-3.5 py-2.5 text-sm placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
             />
           </div>
 
@@ -324,14 +314,14 @@ export function TradeFormModal({ isOpen, onClose, onSubmit }: TradeFormModalProp
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800 rounded-xl transition-colors"
+              className="glass-button rounded-xl px-4 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white rounded-xl transition-all shadow-md hover:shadow-emerald-900/30 disabled:opacity-50"
+              className="glass-sheen rounded-xl bg-zinc-950 px-5 py-2 text-xs font-semibold text-white shadow-md shadow-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-zinc-800 active:scale-[0.98] disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:shadow-white/5 dark:hover:bg-zinc-200"
             >
               {isSubmitting ? 'Saving...' : 'Save Trade'}
             </button>

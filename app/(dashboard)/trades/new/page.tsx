@@ -133,27 +133,51 @@ export default function NewTradePage() {
 
   return (
     <div className="mx-auto max-w-5xl animate-in fade-in duration-300">
-      <div className="mb-7 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-none">
+      <div className="animate-enter-up glass-surface mb-7 overflow-hidden rounded-2xl">
         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
           <div>
             <Link href="/trades" className="mb-5 inline-flex items-center gap-2 text-xs font-medium text-zinc-500 transition hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">
               <span aria-hidden="true">←</span> All trades
             </Link>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-400">Trade journal <span className="mx-1 text-zinc-300 dark:text-zinc-700">/</span> New entry</p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white sm:text-3xl">Log a trade</h1>
-            <p className="mt-2 max-w-lg text-sm text-zinc-500 dark:text-zinc-400">Capture the setup, risk, and outcome while the details are fresh.</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
+              Trade journal <span className="mx-1 text-zinc-300 dark:text-zinc-700">/</span> New entry
+            </p>
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white sm:text-3xl">
+              Log a trade
+            </h1>
+            <p className="mt-2 max-w-lg text-sm text-zinc-500 dark:text-zinc-400">
+              Capture the setup, risk, and outcome while the details are fresh.
+            </p>
           </div>
-          <div className="flex min-w-44 items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950/50">
-            <span className={`flex h-9 w-9 items-center justify-center rounded-lg text-lg ${displayedResult === 'WIN' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400' : displayedResult === 'LOSS' ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400' : 'bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'}`}>
+          <div className="glass-surface-subtle flex min-w-48 items-center gap-3 rounded-xl px-4 py-3">
+            <span
+              className={`flex h-9 w-9 items-center justify-center rounded-lg text-base font-semibold ${
+                displayedResult === 'WIN'
+                  ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
+                  : 'bg-black/[0.06] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-200'
+              }`}
+            >
               {displayedResult === 'WIN' ? '↗' : displayedResult === 'LOSS' ? '↘' : '—'}
             </span>
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Net P&amp;L</p>
-              <p className={`mt-0.5 font-mono text-lg font-semibold ${Number(displayedPnl) > 0 ? 'text-emerald-700 dark:text-emerald-400' : Number(displayedPnl) < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-zinc-700 dark:text-zinc-200'}`}>
-                {displayedPnl ? `${Number(displayedPnl) > 0 ? '+' : ''}$${Number(displayedPnl).toFixed(2)}` : '$0.00'}
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Net P&amp;L
+              </p>
+              <p
+                className={`mt-0.5 font-mono text-lg font-semibold ${
+                  Number(displayedPnl) > 0
+                    ? 'text-zinc-950 dark:text-white'
+                    : Number(displayedPnl) < 0
+                    ? 'text-zinc-500 dark:text-zinc-400'
+                    : 'text-zinc-700 dark:text-zinc-200'
+                }`}
+              >
+                {displayedPnl ? `${Number(displayedPnl) > 0 ? '+' : '-'}$${Math.abs(Number(displayedPnl)).toFixed(2)}` : '$0.00'}
               </p>
             </div>
-            <span className="ml-auto rounded-md border border-zinc-200 bg-white px-2 py-1 text-[9px] font-bold tracking-wider text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">{displayedResult}</span>
+            <span className="glass-surface-subtle ml-auto rounded-md px-2 py-1 text-[9px] font-bold tracking-wider text-zinc-700 dark:text-zinc-200">
+              {displayedResult}
+            </span>
           </div>
         </div>
       </div>
@@ -166,12 +190,16 @@ export default function NewTradePage() {
         }}
         className="space-y-5"
       >
-        <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-none sm:p-6">
+        <section style={{ '--delay': '70ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl p-5 sm:p-6">
           <div className="mb-5 flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-sm font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">01</span>
+            <span className="glass-surface-subtle flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-semibold text-zinc-950 dark:text-white">
+              01
+            </span>
             <div>
-              <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">Trade details</h2>
-              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Choose the market, trade direction, and execution date.</p>
+              <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">Trade details</h2>
+              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                Choose the market, trade direction, and execution date.
+              </p>
             </div>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
@@ -190,12 +218,12 @@ export default function NewTradePage() {
                   placeholder="e.g. BTCUSDT"
                   autoComplete="off"
                   required
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 pr-10 text-sm font-normal normal-case tracking-normal text-zinc-950 outline-none transition focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-white dark:focus:border-zinc-400 dark:focus:ring-zinc-800"
+                  className="glass-input w-full rounded-xl px-3.5 py-3 pr-10 text-sm font-normal normal-case tracking-normal"
                 />
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400">⌄</span>
               </div>
               {isPairMenuOpen && (
-                <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-56 overflow-y-auto rounded-xl border border-zinc-200 bg-white p-1.5 normal-case tracking-normal shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+                <div className="glass-surface absolute left-0 right-0 top-full z-20 mt-2 max-h-56 overflow-y-auto rounded-xl p-1.5 normal-case tracking-normal">
                   {filteredPairs.length > 0 ? (
                     filteredPairs.map((knownPair) => (
                       <button
@@ -206,18 +234,20 @@ export default function NewTradePage() {
                           setPair(knownPair);
                           setIsPairMenuOpen(false);
                         }}
-                        className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium text-zinc-700 transition hover:bg-black/[0.05] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
                       >
                         <span>{knownPair}</span>
                         <span className="text-[10px] font-normal uppercase tracking-wider text-zinc-400">Used before</span>
                       </button>
                     ))
                   ) : (
-                    <p className="px-3 py-2.5 text-xs font-normal text-zinc-500">No matching pair. Press on with a new one.</p>
+                    <p className="px-3 py-2.5 text-xs font-normal text-zinc-500">
+                      No matching pair. Press on with a new one.
+                    </p>
                   )}
                   {pair.trim() && !knownPairs.some((knownPair) => knownPair.toLowerCase() === pair.trim().toLowerCase()) && (
-                    <div className="mt-1 border-t border-zinc-100 px-3 py-2 text-[10px] font-normal uppercase tracking-wider text-zinc-400 dark:border-zinc-800">
-                      New pair: <span className="font-semibold text-zinc-600 dark:text-zinc-200">{pair.trim()}</span>
+                    <div className="mt-1 border-t border-black/[0.06] px-3 py-2 text-[10px] font-normal uppercase tracking-wider text-zinc-400 dark:border-white/[0.08]">
+                      New pair: <span className="font-semibold text-zinc-900 dark:text-white">{pair.trim()}</span>
                     </div>
                   )}
                 </div>
@@ -225,45 +255,97 @@ export default function NewTradePage() {
             </div>
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Trade date
-              <input type="datetime-local" value={tradeDate} onChange={(event) => setTradeDate(event.target.value)} required className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 text-sm font-normal normal-case tracking-normal text-zinc-950 outline-none transition focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-white dark:focus:border-zinc-400 dark:focus:ring-zinc-800" />
+              <input
+                type="datetime-local"
+                value={tradeDate}
+                onChange={(event) => setTradeDate(event.target.value)}
+                required
+                className="glass-input mt-2 w-full rounded-xl px-3.5 py-3 text-sm font-normal normal-case tracking-normal"
+              />
             </label>
           </div>
           <div className="mt-5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Position</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Position
+            </span>
             <div className="mt-2 grid grid-cols-2 gap-3">
-              {(['LONG', 'SHORT'] as TradePosition[]).map((item) => (
-                <button key={item} type="button" onClick={() => setPosition(item)} aria-pressed={position === item} className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition ${position === item ? item === 'LONG' ? 'border-emerald-300 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-500/10 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300' : 'border-rose-300 bg-rose-50 text-rose-800 ring-2 ring-rose-500/10 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300' : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-950/40 dark:text-zinc-400'}`}>
-                  <span className={`flex h-8 w-8 items-center justify-center rounded-lg text-base ${position === item ? item === 'LONG' ? 'bg-emerald-100 dark:bg-emerald-500/10' : 'bg-rose-100 dark:bg-rose-500/10' : 'bg-white dark:bg-zinc-800'}`}>{item === 'LONG' ? '↗' : '↘'}</span>
-                  <span>
-                    <span className="block text-xs font-bold">{item === 'LONG' ? 'Long / Buy' : 'Short / Sell'}</span>
-                    <span className="mt-0.5 block text-[10px] font-normal opacity-70">{item === 'LONG' ? 'Profit when price rises' : 'Profit when price falls'}</span>
-                  </span>
-                </button>
-              ))}
+              {(['LONG', 'SHORT'] as TradePosition[]).map((item) => {
+                const selected = position === item;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setPosition(item)}
+                    aria-pressed={selected}
+                    className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition ${
+                      selected
+                        ? 'border-zinc-950 bg-zinc-950 text-white shadow-md shadow-black/10 dark:border-white dark:bg-white dark:text-zinc-950 dark:shadow-white/5'
+                        : 'glass-surface-subtle text-zinc-600 hover:border-black/20 dark:text-zinc-400 dark:hover:border-white/25'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-8 w-8 items-center justify-center rounded-lg text-base ${
+                        selected
+                          ? 'bg-white/15 text-white dark:bg-black/10 dark:text-zinc-950'
+                          : 'bg-black/[0.05] text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300'
+                      }`}
+                    >
+                      {item === 'LONG' ? '↗' : '↘'}
+                    </span>
+                    <span>
+                      <span className="block text-xs font-bold">{item === 'LONG' ? 'Long / Buy' : 'Short / Sell'}</span>
+                      <span className="mt-0.5 block text-[10px] font-normal opacity-75">
+                        {item === 'LONG' ? 'Profit when price rises' : 'Profit when price falls'}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-none sm:p-6">
+        <section style={{ '--delay': '130ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl p-5 sm:p-6">
           <div className="mb-5 flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-sm font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">02</span>
+            <span className="glass-surface-subtle flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-semibold text-zinc-950 dark:text-white">
+              02
+            </span>
             <div>
-              <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">Trade outcome</h2>
-              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Add the risk and realized results for this trade.</p>
+              <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">Trade outcome</h2>
+              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                Add the risk and realized results for this trade.
+              </p>
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Risk %
               <div className="relative mt-2">
-                <input type="number" step="any" min="0" value={riskPercent} onChange={(event) => setRiskPercent(event.target.value)} placeholder="e.g. 1.0" required className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 pr-9 font-mono text-sm font-normal tracking-normal text-zinc-950 outline-none transition focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-white dark:focus:border-zinc-400 dark:focus:ring-zinc-800" />
+                <input
+                  type="number"
+                  step="any"
+                  min="0"
+                  value={riskPercent}
+                  onChange={(event) => setRiskPercent(event.target.value)}
+                  placeholder="e.g. 1.0"
+                  required
+                  className="glass-input w-full rounded-xl px-3.5 py-3 pr-9 font-mono text-sm font-normal tracking-normal"
+                />
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400">%</span>
               </div>
             </label>
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               PnL
               <div className="relative mt-2">
-                <input type="number" step="any" value={pnl} onChange={(event) => setPnl(event.target.value)} placeholder="e.g. 125.00" required className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 pr-9 font-mono text-sm font-normal tracking-normal text-zinc-950 outline-none transition focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-white dark:focus:border-zinc-400 dark:focus:ring-zinc-800" />
+                <input
+                  type="number"
+                  step="any"
+                  value={pnl}
+                  onChange={(event) => setPnl(event.target.value)}
+                  placeholder="e.g. 125.00"
+                  required
+                  className="glass-input w-full rounded-xl px-3.5 py-3 pr-9 font-mono text-sm font-normal tracking-normal"
+                />
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400">$</span>
               </div>
             </label>
@@ -272,76 +354,148 @@ export default function NewTradePage() {
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Profit %
               <div className="relative mt-2">
-                <input type="number" step="any" value={profitPercent} onChange={(event) => setProfitPercent(event.target.value)} placeholder="e.g. 4.5" className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 pr-9 font-mono text-sm font-normal tracking-normal text-zinc-950 outline-none transition focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-white dark:focus:border-zinc-400 dark:focus:ring-zinc-800" />
+                <input
+                  type="number"
+                  step="any"
+                  value={profitPercent}
+                  onChange={(event) => setProfitPercent(event.target.value)}
+                  placeholder="e.g. 4.5"
+                  className="glass-input w-full rounded-xl px-3.5 py-3 pr-9 font-mono text-sm font-normal tracking-normal"
+                />
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400">%</span>
               </div>
             </label>
             <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Outcome</span>
-              <div className={`mt-2 flex min-h-[46px] items-center rounded-xl border px-4 text-sm font-semibold ${displayedResult === 'WIN' ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-300' : displayedResult === 'LOSS' ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/20 dark:text-rose-300' : 'border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-950/40 dark:text-zinc-300'}`}>
+              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Outcome
+              </span>
+              <div
+                className={`mt-2 flex min-h-[46px] items-center rounded-xl px-4 text-sm font-semibold ${
+                  displayedResult === 'WIN'
+                    ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
+                    : 'glass-surface-subtle text-zinc-600 dark:text-zinc-300'
+                }`}
+              >
                 {displayedResult === 'WIN' ? 'Winning trade' : displayedResult === 'LOSS' ? 'Losing trade' : 'Breakeven'}
               </div>
             </div>
           </div>
         </section>
 
-        <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-none sm:p-6">
+        <section style={{ '--delay': '190ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl p-5 sm:p-6">
           <div className="mb-5 flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-sm font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">03</span>
+            <span className="glass-surface-subtle flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-semibold text-zinc-950 dark:text-white">
+              03
+            </span>
             <div>
-              <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">Review your execution</h2>
-              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">A quick reflection can make the next trade better.</p>
+              <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+                Review your execution
+              </h2>
+              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                A quick reflection can make the next trade better.
+              </p>
             </div>
           </div>
           <label htmlFor="trade-notes" className="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
             Setup notes / reflection
-            <textarea id="trade-notes" value={notes} onChange={(event) => setNotes(event.target.value)} rows={5} placeholder="What did you see? Did you follow your plan? How did you feel?" className="mt-2 w-full resize-y rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 text-sm font-normal normal-case tracking-normal text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-white dark:placeholder:text-zinc-600 dark:focus:border-zinc-400 dark:focus:ring-zinc-800" />
+            <textarea
+              id="trade-notes"
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              rows={5}
+              placeholder="What did you see? Did you follow your plan? How did you feel?"
+              className="glass-input mt-2 w-full resize-y rounded-xl px-3.5 py-3 text-sm font-normal normal-case tracking-normal placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+            />
           </label>
         </section>
 
-        <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-none sm:p-6">
+        <section style={{ '--delay': '250ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl p-5 sm:p-6">
           <div className="mb-5 flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-sm font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">04</span>
+            <span className="glass-surface-subtle flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-semibold text-zinc-950 dark:text-white">
+              04
+            </span>
             <div>
-              <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">Add attachments <span className="font-normal text-zinc-400">(optional)</span></h2>
-              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Keep chart screenshots and useful references with this trade.</p>
+              <h2 className="text-sm font-semibold text-zinc-950 dark:text-white">
+                Add attachments <span className="font-normal text-zinc-400">(optional)</span>
+              </h2>
+              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                Keep chart screenshots and useful references with this trade.
+              </p>
             </div>
           </div>
-          <label className="group flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 bg-zinc-50 px-4 py-6 text-center transition hover:border-emerald-500 hover:bg-emerald-50/50 dark:border-zinc-700 dark:bg-zinc-950/40 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/10">
-            <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-500 shadow-sm transition group-hover:text-emerald-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:group-hover:text-emerald-400">
+          <label className="glass-surface-subtle group flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-black/15 px-4 py-6 text-center transition hover:border-black/40 hover:bg-white/80 dark:border-white/15 dark:hover:border-white/40 dark:hover:bg-white/[0.06]">
+            <span className="glass-surface mb-3 flex h-10 w-10 items-center justify-center rounded-xl text-zinc-600 transition group-hover:text-zinc-950 dark:text-zinc-400 dark:group-hover:text-white">
               <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7} d="M12 16V4m0 0L7 9m5-5 5 5M5 14v4a2 2 0 002 2h10a2 2 0 002-2v-4" />
               </svg>
             </span>
-            <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Choose screenshots</span>
-            <span className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">or paste an image directly · PNG, JPG, GIF · up to 5 MB each</span>
+            <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Choose screenshots</span>
+            <span className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+              or paste an image directly · PNG, JPG, GIF · up to 5 MB each
+            </span>
             <input type="file" accept="image/*" multiple onChange={(event) => addImageFiles(Array.from(event.target.files ?? []))} className="hidden" />
           </label>
           <div className="mt-4 flex gap-2">
-            <input value={linkInput} onChange={(event) => setLinkInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addLink(); } }} placeholder="Paste a reference link..." className="min-w-0 flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm text-zinc-950 outline-none transition focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-white" />
-            <button type="button" onClick={addLink} className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800">Add link</button>
+            <input
+              value={linkInput}
+              onChange={(event) => setLinkInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  addLink();
+                }
+              }}
+              placeholder="Paste a reference link..."
+              className="glass-input min-w-0 flex-1 rounded-xl px-3.5 py-2.5 text-sm"
+            />
+            <button type="button" onClick={addLink} className="glass-button rounded-xl px-4 py-2.5 text-xs font-semibold">
+              Add link
+            </button>
           </div>
           {attachments.length > 0 && (
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {attachments.map((attachment, index) => (
-                <div key={`${attachment.type}-${index}`} className="group relative aspect-square overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700">
-                  {attachment.type === 'image' ? <Image src={attachment.preview} alt={attachment.file.name} fill unoptimized sizes="(max-width: 640px) 50vw, 25vw" className="object-cover" /> : <div className="flex aspect-square items-center justify-center bg-zinc-50 p-3 text-center text-xs font-medium text-zinc-600 dark:bg-zinc-950/50 dark:text-zinc-300">{attachment.name}</div>}
-                  <button type="button" onClick={() => setAttachments((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="absolute right-2 top-2 rounded-full bg-zinc-950/80 px-2 py-1 text-[10px] font-semibold text-white">Remove</button>
+                <div key={`${attachment.type}-${index}`} className="glass-surface-subtle group relative aspect-square overflow-hidden rounded-xl">
+                  {attachment.type === 'image' ? (
+                    <Image src={attachment.preview} alt={attachment.file.name} fill unoptimized sizes="(max-width: 640px) 50vw, 25vw" className="object-cover" />
+                  ) : (
+                    <div className="flex aspect-square items-center justify-center p-3 text-center text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                      {attachment.name}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setAttachments((current) => current.filter((_, itemIndex) => itemIndex !== index))}
+                    className="absolute right-2 top-2 rounded-full bg-zinc-950/85 px-2.5 py-1 text-[10px] font-semibold text-white dark:bg-white/90 dark:text-zinc-950"
+                  >
+                    Remove
+                  </button>
                 </div>
               ))}
             </div>
           )}
         </section>
 
-        {error && <div role="alert" className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/20 dark:text-rose-300"><span aria-hidden="true">!</span><p>{error}</p></div>}
-        <div className="flex flex-col-reverse justify-between gap-3 border-t border-zinc-200 pt-5 dark:border-zinc-800 sm:flex-row sm:items-center">
+        {error && (
+          <div role="alert" className="flex items-start gap-3 rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 backdrop-blur-xl dark:text-rose-400">
+            <span aria-hidden="true">!</span>
+            <p>{error}</p>
+          </div>
+        )}
+        <div className="flex flex-col-reverse justify-between gap-3 border-t border-black/[0.08] pt-5 dark:border-white/[0.08] sm:flex-row sm:items-center">
           <p className="text-xs text-zinc-500 dark:text-zinc-400">Your trade is saved privately to your journal.</p>
           <div className="flex flex-col-reverse gap-3 sm:flex-row">
-          <Link href="/trades" className="inline-flex items-center justify-center rounded-xl border border-zinc-200 bg-white px-5 py-3 text-sm font-semibold text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800">Cancel</Link>
-          <button type="submit" disabled={isSaving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200">
-            {!isSaving && <span aria-hidden="true">✓</span>}
-            {isSaving ? 'Saving trade...' : 'Save trade'}
-          </button>
+            <Link href="/trades" className="glass-button inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold">
+              Cancel
+            </Link>
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="glass-sheen inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-zinc-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:shadow-white/5 dark:hover:bg-zinc-200"
+            >
+              {!isSaving && <span aria-hidden="true">✓</span>}
+              {isSaving ? 'Saving trade...' : 'Save trade'}
+            </button>
           </div>
         </div>
       </form>

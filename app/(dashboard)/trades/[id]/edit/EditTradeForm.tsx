@@ -70,54 +70,91 @@ export function EditTradeForm({ trade }: { trade: Trade }) {
 
   return (
     <div className="mx-auto max-w-3xl animate-in fade-in duration-300">
-      <div className="mb-6 border-b border-zinc-200 pb-5 dark:border-zinc-800">
-        <Link href={`/trades/${trade.id}`} className="mb-3 inline-flex items-center gap-2 text-xs font-medium text-zinc-500 transition hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"><span aria-hidden="true">←</span> Back to trade</Link>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">Trade history</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">Edit {trade.pair}</h1>
-        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Update the record while keeping its attachments.</p>
+      <div className="mb-6 border-b border-black/[0.08] pb-5 dark:border-white/[0.08]">
+        <Link href={`/trades/${trade.id}`} className="mb-3 inline-flex items-center gap-2 text-xs font-medium text-zinc-500 transition hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">
+          <span aria-hidden="true">←</span> Back to trade
+        </Link>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
+          Trade history
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">
+          Edit {trade.pair}
+        </h1>
+        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+          Update the record while keeping its attachments.
+        </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-none sm:p-6">
+        <section style={{ '--delay': '40ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl p-5 sm:p-6">
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Asset / pair
-              <input value={pair} onChange={(event) => setPair(event.target.value)} required className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 text-sm font-normal normal-case tracking-normal text-zinc-950 outline-none focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-white" />
+            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Asset / pair
+              <input value={pair} onChange={(event) => setPair(event.target.value)} required className="glass-input mt-2 w-full rounded-xl px-3.5 py-3 text-sm font-normal normal-case tracking-normal" />
             </label>
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Trade date
-              <input type="datetime-local" value={tradeDate} onChange={(event) => setTradeDate(event.target.value)} required className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 text-sm font-normal normal-case tracking-normal text-zinc-950 outline-none focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-white" />
+            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Trade date
+              <input type="datetime-local" value={tradeDate} onChange={(event) => setTradeDate(event.target.value)} required className="glass-input mt-2 w-full rounded-xl px-3.5 py-3 text-sm font-normal normal-case tracking-normal" />
             </label>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3">
             {(['LONG', 'SHORT'] as TradePosition[]).map((item) => (
-              <button key={item} type="button" onClick={() => setPosition(item)} className={`rounded-xl border px-4 py-3 text-sm font-semibold transition ${position === item ? item === 'LONG' ? 'border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300' : 'border-zinc-200 bg-zinc-50 text-zinc-500 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-950/40 dark:text-zinc-400'}`}>{item === 'LONG' ? '↑ Long / Buy' : '↓ Short / Sell'}</button>
+              <button
+                key={item}
+                type="button"
+                onClick={() => setPosition(item)}
+                className={`rounded-xl border px-4 py-3 text-sm font-semibold transition ${
+                  position === item
+                    ? 'border-zinc-950 bg-zinc-950 text-white shadow-md shadow-black/10 dark:border-white dark:bg-white dark:text-zinc-950 dark:shadow-white/5'
+                    : 'glass-surface-subtle text-zinc-500 hover:border-black/20 dark:text-zinc-400 dark:hover:border-white/25'
+                }`}
+              >
+                {item === 'LONG' ? '↑ Long / Buy' : '↓ Short / Sell'}
+              </button>
             ))}
           </div>
         </section>
 
-        <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-none sm:p-6">
+        <section style={{ '--delay': '100ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl p-5 sm:p-6">
           <div className="grid gap-4 sm:grid-cols-3">
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Risk %
-              <input type="number" step="any" min="0" value={risk} onChange={(event) => setRisk(event.target.value)} required className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 font-mono text-sm font-normal tracking-normal text-zinc-950 outline-none focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-white" />
+            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Risk %
+              <input type="number" step="any" min="0" value={risk} onChange={(event) => setRisk(event.target.value)} required className="glass-input mt-2 w-full rounded-xl px-3.5 py-3 font-mono text-sm font-normal tracking-normal" />
             </label>
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">PnL
-              <input type="number" step="any" value={pnl} onChange={(event) => setPnl(event.target.value)} required className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 font-mono text-sm font-normal tracking-normal text-zinc-950 outline-none focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-white" />
+            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              PnL
+              <input type="number" step="any" value={pnl} onChange={(event) => setPnl(event.target.value)} required className="glass-input mt-2 w-full rounded-xl px-3.5 py-3 font-mono text-sm font-normal tracking-normal" />
             </label>
-            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Profit %
-              <input type="number" step="any" value={profit} onChange={(event) => setProfit(event.target.value)} required className="mt-2 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 font-mono text-sm font-normal tracking-normal text-zinc-950 outline-none focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-white" />
+            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Profit %
+              <input type="number" step="any" value={profit} onChange={(event) => setProfit(event.target.value)} required className="glass-input mt-2 w-full rounded-xl px-3.5 py-3 font-mono text-sm font-normal tracking-normal" />
             </label>
           </div>
         </section>
 
-        <section className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60 dark:shadow-none sm:p-6">
-          <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Setup notes / reflection
-            <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={5} className="mt-2 w-full resize-none rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 text-sm font-normal normal-case tracking-normal text-zinc-950 outline-none focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-950/60 dark:text-white" />
+        <section style={{ '--delay': '160ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl p-5 sm:p-6">
+          <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            Setup notes / reflection
+            <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={5} className="glass-input mt-2 w-full resize-none rounded-xl px-3.5 py-3 text-sm font-normal normal-case tracking-normal" />
           </label>
         </section>
 
-        {error && <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/20 dark:text-rose-300">{error}</div>}
+        {error && (
+          <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 backdrop-blur-xl dark:text-rose-400">
+            {error}
+          </div>
+        )}
         <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
-          <Link href={`/trades/${trade.id}`} className="inline-flex items-center justify-center rounded-xl border border-zinc-200 px-5 py-3 text-sm font-semibold text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">Cancel</Link>
-          <button type="submit" disabled={isSaving} className="inline-flex items-center justify-center rounded-xl bg-zinc-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200">{isSaving ? 'Saving changes...' : 'Save changes'}</button>
+          <Link href={`/trades/${trade.id}`} className="glass-button inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold">
+            Cancel
+          </Link>
+          <button
+            type="submit"
+            disabled={isSaving}
+            className="glass-sheen inline-flex items-center justify-center rounded-xl bg-zinc-950 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-zinc-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:shadow-white/5 dark:hover:bg-zinc-200"
+          >
+            {isSaving ? 'Saving changes...' : 'Save changes'}
+          </button>
         </div>
       </form>
     </div>

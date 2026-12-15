@@ -38,7 +38,7 @@ export function TradeTable({ trades, onDeleteTrade, onOpenAddModal }: TradeTable
       const d = new Date(isoString);
       return d.toLocaleDateString('id-ID', {
         day: '2-digit',
-            month: 'short',
+        month: 'short',
         year: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
@@ -49,9 +49,9 @@ export function TradeTable({ trades, onDeleteTrade, onOpenAddModal }: TradeTable
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60">
+    <div className="animate-enter-up glass-surface overflow-hidden rounded-2xl">
       {/* Table Controls Header */}
-      <div className="flex flex-col items-start justify-between gap-3 border-b border-zinc-200 p-4 dark:border-zinc-800 sm:flex-row sm:items-center sm:p-5">
+      <div className="flex flex-col items-start justify-between gap-3 border-b border-black/[0.08] p-4 dark:border-white/[0.08] sm:flex-row sm:items-center sm:p-5">
         {/* Search */}
         <div className="relative w-full sm:w-64">
           <svg
@@ -72,12 +72,12 @@ export function TradeTable({ trades, onDeleteTrade, onOpenAddModal }: TradeTable
             placeholder="Search pair (e.g. BTC, XAU)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2 pl-9 pr-3 text-xs text-zinc-900 placeholder-zinc-400 transition-colors focus:border-zinc-400 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 dark:placeholder-zinc-500 dark:focus:border-zinc-500"
+            className="glass-input w-full rounded-xl py-2 pl-9 pr-3 text-xs placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
           />
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
+        <div className="glass-surface-subtle flex items-center gap-1 rounded-xl p-1 overflow-x-auto w-full sm:w-auto">
           {(['ALL', 'WIN', 'LOSS', 'BE'] as const).map((item) => (
             <button
               key={item}
@@ -85,8 +85,8 @@ export function TradeTable({ trades, onDeleteTrade, onOpenAddModal }: TradeTable
               onClick={() => setFilterResult(item)}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                 filterResult === item
-                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-950 dark:bg-zinc-800/60 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200'
+                  ? 'bg-zinc-950 text-white shadow-sm dark:bg-white dark:text-zinc-950'
+                  : 'text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
               }`}
             >
               {item === 'ALL' ? 'All' : item}
@@ -98,7 +98,7 @@ export function TradeTable({ trades, onDeleteTrade, onOpenAddModal }: TradeTable
       {/* Table Content */}
       {filteredTrades.length === 0 ? (
         <div className="py-16 px-4 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 dark:bg-zinc-800/80 dark:text-zinc-400">
+          <div className="glass-surface-subtle mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl text-zinc-500 dark:text-zinc-400">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
@@ -108,7 +108,7 @@ export function TradeTable({ trades, onDeleteTrade, onOpenAddModal }: TradeTable
               />
             </svg>
           </div>
-          <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-200">No trades found</h4>
+          <h4 className="text-sm font-semibold text-zinc-950 dark:text-white">No trades found</h4>
           <p className="mx-auto mt-1 max-w-sm text-xs text-zinc-500 dark:text-zinc-400">
             {searchQuery || filterResult !== 'ALL'
               ? 'No trades match your filter or search.'
@@ -118,7 +118,7 @@ export function TradeTable({ trades, onDeleteTrade, onOpenAddModal }: TradeTable
             <button
               type="button"
               onClick={onOpenAddModal}
-              className="mt-4 px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl transition-all shadow"
+              className="glass-sheen mt-4 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:shadow-white/5 dark:hover:bg-zinc-200"
             >
               + Log Your First Trade
             </button>
@@ -128,7 +128,7 @@ export function TradeTable({ trades, onDeleteTrade, onOpenAddModal }: TradeTable
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50 font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800/80 dark:bg-zinc-950/40 dark:text-zinc-400">
+              <tr className="border-b border-black/[0.08] bg-black/[0.025] font-semibold uppercase tracking-wider text-zinc-500 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-400">
                 <th className="py-3 px-4">Date</th>
                 <th className="py-3 px-4">Asset</th>
                 <th className="py-3 px-4">Position</th>
@@ -140,25 +140,29 @@ export function TradeTable({ trades, onDeleteTrade, onOpenAddModal }: TradeTable
                 <th className="py-3 px-4 text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100 text-zinc-700 dark:divide-zinc-800/50 dark:text-zinc-200">
+            <tbody className="divide-y divide-black/[0.06] text-zinc-700 dark:divide-white/[0.06] dark:text-zinc-200">
               {filteredTrades.map((trade) => {
                 const isPositive = trade.pnl >= 0;
                 return (
-                  <tr key={trade.id} className="transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/30">
+                  <tr key={trade.id} className="transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.04]">
                     <td className="whitespace-nowrap px-4 py-3.5 text-zinc-500 dark:text-zinc-400">
                       {formatDate(trade.trade_date)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3.5 font-bold text-zinc-950 dark:text-zinc-100">
-                      <Link href={`/trades/${trade.id}`} className="transition-colors hover:text-emerald-600 dark:hover:text-emerald-400" title={`View ${trade.pair} trade`}>
+                    <td className="whitespace-nowrap px-4 py-3.5 font-bold text-zinc-950 dark:text-white">
+                      <Link
+                        href={`/trades/${trade.id}`}
+                        className="underline-offset-4 transition hover:underline"
+                        title={`View ${trade.pair} trade`}
+                      >
                         {trade.pair}
                       </Link>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${
+                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
                           trade.position === 'LONG'
-                            ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400'
-                            : 'border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-400'
+                            ? 'border-black/15 bg-black/[0.05] text-zinc-950 dark:border-white/20 dark:bg-white/[0.1] dark:text-white'
+                            : 'border-black/10 bg-transparent text-zinc-600 dark:border-white/10 dark:text-zinc-400'
                         }`}
                       >
                         {trade.position === 'LONG' ? '▲ LONG' : '▼ SHORT'}
@@ -172,12 +176,12 @@ export function TradeTable({ trades, onDeleteTrade, onOpenAddModal }: TradeTable
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${
+                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold ${
                           trade.result === 'WIN'
-                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
+                            ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
                             : trade.result === 'LOSS'
-                            ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400'
-                            : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-700/40 dark:text-zinc-300'
+                            ? 'border border-black/15 text-zinc-600 dark:border-white/15 dark:text-zinc-400'
+                            : 'bg-black/[0.05] text-zinc-600 dark:bg-white/[0.08] dark:text-zinc-300'
                         }`}
                       >
                         {trade.result}
@@ -186,14 +190,14 @@ export function TradeTable({ trades, onDeleteTrade, onOpenAddModal }: TradeTable
                     <td
                       className={`py-3.5 px-4 text-right font-mono font-bold whitespace-nowrap ${
                         trade.pnl > 0
-                        ? 'text-emerald-700 dark:text-emerald-400'
+                          ? 'text-zinc-950 dark:text-white'
                           : trade.pnl < 0
-                        ? 'text-rose-700 dark:text-rose-400'
+                          ? 'text-zinc-500 dark:text-zinc-400'
                           : 'text-zinc-600 dark:text-zinc-300'
                       }`}
                     >
-                      {isPositive ? '+' : ''}
-                      ${trade.pnl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {isPositive ? '+' : '-'}$
+                      {Math.abs(trade.pnl).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
                     <td className="max-w-[200px] truncate px-4 py-3.5 text-zinc-600 dark:text-zinc-400" title={trade.notes || ''}>
                       {trade.notes || '-'}
@@ -201,7 +205,7 @@ export function TradeTable({ trades, onDeleteTrade, onOpenAddModal }: TradeTable
                     <td className="py-3.5 px-4 text-center whitespace-nowrap">
                       <Link
                         href={`/trades/${trade.id}`}
-                        className="mr-1.5 inline-flex rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                        className="mr-1.5 inline-flex rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-black/[0.06] hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/[0.1] dark:hover:text-white"
                         title="View trade details"
                         aria-label={`View ${trade.pair} trade details`}
                       >
@@ -214,7 +218,7 @@ export function TradeTable({ trades, onDeleteTrade, onOpenAddModal }: TradeTable
                         type="button"
                         onClick={() => handleDelete(trade.id)}
                         disabled={deletingId === trade.id}
-                        className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+                        className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-rose-500/10 hover:text-rose-600 disabled:opacity-50 dark:text-zinc-400 dark:hover:text-rose-400"
                         title="Delete trade"
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
