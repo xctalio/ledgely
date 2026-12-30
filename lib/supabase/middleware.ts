@@ -37,7 +37,7 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
   const authRoutes = ['/login', '/register'];
-  const protectedRoutes = ['/dashboard', '/trades', '/settings'];
+  const protectedRoutes = ['/dashboard', '/trades', '/gallery', '/settings'];
 
   // Redirect unauthenticated users away from protected routes
   if (

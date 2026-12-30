@@ -6,15 +6,21 @@ import Link from 'next/link';
 
 export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleSubmit(formData: FormData) {
     setError(null);
+    setSuccess(null);
     setIsLoading(true);
     try {
       const result = await register(formData);
       if (result?.error) {
         setError(result.error);
+        return;
+      }
+      if (result?.success) {
+        setSuccess(result.success);
       }
     } catch {
       // redirect throws an error in Next.js, which is expected behavior
@@ -89,23 +95,40 @@ export default function RegisterPage() {
           </div>
         )}
 
+        {success && (
+          <div role="status" className="glass-surface-subtle rounded-xl border border-black/15 px-3.5 py-2.5 text-sm font-medium text-zinc-900 dark:border-white/20 dark:text-zinc-100">
+            {success}
+          </div>
+        )}
+
         <button
           type="submit"
-          disabled={isLoading}
+          disabled={isLoading || Boolean(success)}
           className="glass-sheen w-full rounded-xl bg-zinc-950 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-zinc-800 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-black/20 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:shadow-white/10 dark:hover:bg-zinc-200 dark:focus:ring-white/30"
         >
-          {isLoading ? 'Creating account...' : 'Create account'}
+          {isLoading ? 'Creating account...' : success ? 'Check your email' : 'Create account'}
         </button>
       </form>
 
       <p className="mt-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
-        Already have an account?{' '}
-        <Link
-          href="/login"
-          className="font-semibold text-zinc-950 underline-offset-4 transition hover:underline dark:text-white"
-        >
-          Sign in
-        </Link>
+        {success ? (
+          <Link
+            href="/login"
+            className="font-semibold text-zinc-950 underline-offset-4 transition hover:underline dark:text-white"
+          >
+            Back to sign in
+          </Link>
+        ) : (
+          <>
+            Already have an account?{' '}
+            <Link
+              href="/login"
+              className="font-semibold text-zinc-950 underline-offset-4 transition hover:underline dark:text-white"
+            >
+              Sign in
+            </Link>
+          </>
+        )}
       </p>
     </div>
   );

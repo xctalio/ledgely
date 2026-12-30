@@ -21,7 +21,7 @@ export async function login(formData: FormData) {
   redirect('/dashboard');
 }
 
-export async function register(formData: FormData) {
+export async function register(formData: FormData): Promise<{ error?: string; success?: string }> {
   const supabase = await createClient();
 
   const email = formData.get('email') as string;
@@ -36,13 +36,22 @@ export async function register(formData: FormData) {
     return { error: 'Password must be at least 6 characters.' };
   }
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
   });
 
   if (error) {
     return { error: error.message };
+  }
+
+  // If email confirmation is enabled, Supabase returns a user but no session.
+  // Redirecting to the dashboard would bounce back to /login and hide the
+  // confirmation step, so tell the user what to do instead.
+  if (!data.session) {
+    return {
+      success: 'Account created. Check your email to confirm your address, then sign in.',
+    };
   }
 
   redirect('/dashboard');

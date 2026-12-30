@@ -352,10 +352,13 @@ export function LandingShowcase() {
     hoveredPointIndex !== null ? dataset.points[hoveredPointIndex] : dataset.points.at(-1)!;
 
   return (
-    <main className="relative isolate min-h-screen overflow-x-clip bg-[#f4f4f6] text-zinc-950 transition-colors duration-300 dark:bg-[#050506] dark:text-zinc-50">
+    <main className="landing-liquid relative isolate min-h-screen overflow-x-clip bg-[#f4f4f6] text-zinc-950 transition-colors duration-300 dark:bg-[#050506] dark:text-zinc-50">
       {/* Animated monochrome ambient orbs & architectural grid */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="monochrome-grid absolute inset-0 opacity-80 [mask-image:radial-gradient(ellipse_at_top,black_32%,transparent_80%)]" />
+        <div className="liquid-orb liquid-orb-violet absolute -right-32 top-20 h-[34rem] w-[34rem] rounded-full" />
+        <div className="liquid-orb liquid-orb-blue absolute -left-40 top-[38rem] h-[30rem] w-[30rem] rounded-full" />
+        <div className="liquid-orb liquid-orb-rose absolute bottom-20 right-[18%] h-[26rem] w-[26rem] rounded-full" />
         <div className="animate-float-slow absolute -left-36 -top-40 h-[32rem] w-[32rem] rounded-full bg-zinc-950/[0.06] blur-[120px] dark:bg-white/[0.085]" />
         <div className="animate-float-reverse absolute -right-28 top-32 h-[30rem] w-[30rem] rounded-full bg-zinc-900/[0.05] blur-[130px] dark:bg-white/[0.055]" />
         <div className="animate-float-slow absolute bottom-8 left-1/3 h-80 w-80 rounded-full bg-zinc-800/[0.045] blur-[110px] dark:bg-white/[0.04]" />
@@ -365,7 +368,7 @@ export function LandingShowcase() {
         {/* Sticky frosted glass header with scroll progress bar */}
         <header
           data-scrolled={scrolled}
-          className={`glass-nav sticky top-4 z-40 overflow-hidden rounded-2xl px-4 transition-all duration-300 sm:px-5 ${
+          className={`glass-nav liquid-glass sticky top-4 z-40 overflow-hidden rounded-2xl px-4 transition-all duration-300 sm:px-5 ${
             scrolled ? 'py-2.5' : 'py-3'
           }`}
         >
@@ -406,7 +409,7 @@ export function LandingShowcase() {
               </Link>
               <Link
                 href="/register"
-                className="glass-sheen rounded-xl bg-zinc-950 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-black/15 transition-all duration-200 hover:-translate-y-0.5 hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:shadow-white/10 dark:hover:bg-zinc-200"
+                className="glass-sheen liquid-primary rounded-xl px-4 py-2 text-sm font-semibold shadow-lg shadow-black/15 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 Mulai gratis
               </Link>
@@ -474,7 +477,7 @@ export function LandingShowcase() {
             >
               <Link
                 href="/register"
-                className="glass-sheen group inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 py-3.5 text-sm font-semibold text-white shadow-[0_14px_34px_rgba(0,0,0,0.2)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:shadow-[0_14px_34px_rgba(255,255,255,0.14)] dark:hover:bg-zinc-200"
+                className="glass-sheen liquid-primary group inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold shadow-[0_14px_34px_rgba(0,0,0,0.2)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 Buat jurnal gratis
                 <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
@@ -534,7 +537,7 @@ export function LandingShowcase() {
                   ? 'transform 120ms ease-out'
                   : 'transform 500ms cubic-bezier(0.16, 1, 0.3, 1)',
               }}
-              className="glass-surface relative overflow-hidden rounded-[2rem] p-3 will-change-transform sm:p-4"
+              className="glass-surface liquid-glass relative overflow-hidden rounded-[2rem] p-3 will-change-transform sm:p-4"
             >
               {/* Specular cursor spotlight across the glass frame */}
               <div
@@ -554,7 +557,7 @@ export function LandingShowcase() {
                 <div className="animate-border-beam h-full w-1/2 bg-gradient-to-r from-transparent via-black/40 to-transparent dark:via-white/60" />
               </div>
 
-              <div className="glass-surface-subtle relative rounded-[1.45rem] p-5 sm:p-6">
+              <div className="glass-surface-subtle liquid-glass-inset relative rounded-[1.45rem] p-5 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-1.5">
@@ -819,7 +822,7 @@ export function LandingShowcase() {
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {FEATURES.map((feature, index) => (
               <ScrollReveal key={feature.number} delay={index * 110}>
-                <SpotlightGlassCard className="h-full p-6">
+                <SpotlightGlassCard className="liquid-glass-card h-full p-6">
                   <span className="glass-surface-subtle flex h-10 w-10 items-center justify-center rounded-xl font-mono text-xs font-semibold text-zinc-950 transition-all duration-300 group-hover:scale-105 group-hover:bg-zinc-950 group-hover:text-white dark:text-white dark:group-hover:bg-white dark:group-hover:text-zinc-950">
                     {feature.number}
                   </span>
@@ -846,7 +849,7 @@ export function LandingShowcase() {
             <div className="grid gap-4 md:grid-cols-3">
               {WORKFLOW_STEPS.map((item, index) => (
                 <ScrollReveal key={item.step} delay={index * 120}>
-                  <div className="glass-surface-subtle group relative h-full rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-black/15 dark:hover:border-white/20 sm:p-6">
+                  <div className="glass-surface-subtle liquid-glass-card group relative h-full rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-black/15 dark:hover:border-white/20 sm:p-6">
                     <div className="flex items-center justify-between">
                       <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
                         {item.step}
@@ -868,7 +871,7 @@ export function LandingShowcase() {
           <ScrollReveal delay={160}>
             <div
               id="mulai"
-              className="relative mt-8 scroll-mt-28 overflow-hidden rounded-[2rem] border border-black/15 bg-zinc-950/95 p-7 text-white shadow-[0_32px_90px_rgba(0,0,0,0.22)] backdrop-blur-2xl dark:border-white/15 dark:bg-white/[0.05] dark:shadow-[0_32px_90px_rgba(0,0,0,0.75)] sm:p-10 lg:p-12"
+              className="liquid-cta relative mt-8 scroll-mt-28 overflow-hidden rounded-[2rem] border p-7 text-white shadow-[0_32px_90px_rgba(0,0,0,0.22)] backdrop-blur-2xl sm:p-10 lg:p-12"
             >
               <div
                 aria-hidden="true"

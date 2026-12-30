@@ -3,21 +3,18 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fetchTrades } from '@/lib/trades';
 import { saveTradeAttachments } from '@/lib/trade-attachments';
+import { calculateR, formatR, resultFromProfit } from '@/lib/trade-metrics';
 import { createTradeForUser } from '../actions';
-import { TradePosition, TradeResult } from '@/types/trade';
+import { TradePosition } from '@/types/trade';
 
 type AttachmentDraft =
   | { type: 'image'; file: File; preview: string }
   | { type: 'link'; url: string; name: string };
 
-function getResult(profitPercent: number): TradeResult {
-  if (profitPercent > 0.0001) return 'WIN';
-  if (profitPercent < -0.0001) return 'LOSS';
-  return 'BE';
-}
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 export default function NewTradePage() {
   const router = useRouter();
@@ -42,13 +39,31 @@ export default function NewTradePage() {
   const [linkInput, setLinkInput] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const previewUrlsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    const urls = previewUrlsRef.current;
+
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
 
   const addImageFiles = (files: File[]) => {
-    const imageFiles = files.filter((file) => file.type.startsWith('image/') && file.size <= 5 * 1024 * 1024);
-    setAttachments((current) => [
-      ...current,
-      ...imageFiles.map((file) => ({ type: 'image' as const, file, preview: URL.createObjectURL(file) })),
-    ]);
+    const imageFiles = files.filter((file) => file.type.startsWith('image/') && file.size <= MAX_IMAGE_BYTES);
+    const rejectedCount = files.length - imageFiles.length;
+
+    if (rejectedCount > 0) {
+      setError('Some files were skipped. Use PNG, JPG, GIF, or WebP images up to 5 MB each.');
+    }
+
+    const drafts = imageFiles.map((file) => {
+      const preview = URL.createObjectURL(file);
+      previewUrlsRef.current.push(preview);
+      return { type: 'image' as const, file, preview };
+    });
+
+    setAttachments((current) => [...current, ...drafts]);
   };
 
   const addLink = () => {
@@ -81,7 +96,8 @@ export default function NewTradePage() {
   }, []);
 
   const displayedPnl = pnl;
-  const displayedResult = profitPercent ? getResult(Number(profitPercent) || 0) : 'BE';
+  const displayedResult = resultFromProfit(Number(profitPercent) || 0);
+  const displayedR = calculateR(Number(profitPercent) || 0, Number(riskPercent) || 0);
   const filteredPairs = knownPairs.filter((knownPair) => knownPair.toLowerCase().includes(pair.toLowerCase()));
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -112,7 +128,7 @@ export default function NewTradePage() {
         pnl: finalPnl,
         risk_percentage: risk,
         profit_percentage: profit,
-        result: getResult(profit),
+        result: resultFromProfit(profit),
         notes: notes.trim() || null,
       });
       await saveTradeAttachments(
@@ -133,23 +149,23 @@ export default function NewTradePage() {
 
   return (
     <div className="mx-auto max-w-5xl animate-in fade-in duration-300">
-      <div className="animate-enter-up glass-surface mb-7 overflow-hidden rounded-2xl">
-        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+      <div className="animate-enter-up trade-form-header mb-6 overflow-hidden rounded-[1.35rem]">
+        <div className="relative z-10 flex flex-col gap-5 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-7">
           <div>
             <Link href="/trades" className="mb-5 inline-flex items-center gap-2 text-xs font-medium text-zinc-500 transition hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">
               <span aria-hidden="true">←</span> All trades
             </Link>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
-              Trade journal <span className="mx-1 text-zinc-300 dark:text-zinc-700">/</span> New entry
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-500">
+              New trade
             </p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white sm:text-3xl">
+            <h1 className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-zinc-950 dark:text-white sm:text-3xl">
               Log a trade
             </h1>
             <p className="mt-2 max-w-lg text-sm text-zinc-500 dark:text-zinc-400">
               Capture the setup, risk, and outcome while the details are fresh.
             </p>
           </div>
-          <div className="glass-surface-subtle flex min-w-48 items-center gap-3 rounded-xl px-4 py-3">
+          <div className="trade-form-summary flex min-w-52 items-center gap-3 rounded-2xl px-4 py-3">
             <span
               className={`flex h-9 w-9 items-center justify-center rounded-lg text-base font-semibold ${
                 displayedResult === 'WIN'
@@ -172,11 +188,13 @@ export default function NewTradePage() {
                     : 'text-zinc-700 dark:text-zinc-200'
                 }`}
               >
-                {displayedPnl ? `${Number(displayedPnl) > 0 ? '+' : '-'}$${Math.abs(Number(displayedPnl)).toFixed(2)}` : '$0.00'}
+                {displayedPnl
+                  ? `${Number(displayedPnl) >= 0 ? '+' : '-'}$${Math.abs(Number(displayedPnl)).toFixed(2)}`
+                  : '$0.00'}
               </p>
             </div>
             <span className="glass-surface-subtle ml-auto rounded-md px-2 py-1 text-[9px] font-bold tracking-wider text-zinc-700 dark:text-zinc-200">
-              {displayedResult}
+              {formatR(displayedR)}
             </span>
           </div>
         </div>
@@ -190,7 +208,7 @@ export default function NewTradePage() {
         }}
         className="space-y-5"
       >
-        <section style={{ '--delay': '70ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl p-5 sm:p-6">
+        <section style={{ '--delay': '70ms' } as React.CSSProperties} className="animate-enter-up trade-form-section rounded-2xl p-5 sm:p-6">
           <div className="mb-5 flex items-start gap-3">
             <span className="glass-surface-subtle flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-semibold text-zinc-950 dark:text-white">
               01
@@ -305,7 +323,7 @@ export default function NewTradePage() {
           </div>
         </section>
 
-        <section style={{ '--delay': '130ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl p-5 sm:p-6">
+        <section style={{ '--delay': '130ms' } as React.CSSProperties} className="animate-enter-up trade-form-section rounded-2xl p-5 sm:p-6">
           <div className="mb-5 flex items-start gap-3">
             <span className="glass-surface-subtle flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-semibold text-zinc-950 dark:text-white">
               02
@@ -317,7 +335,7 @@ export default function NewTradePage() {
               </p>
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Risk %
               <div className="relative mt-2">
@@ -382,7 +400,7 @@ export default function NewTradePage() {
           </div>
         </section>
 
-        <section style={{ '--delay': '190ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl p-5 sm:p-6">
+        <section style={{ '--delay': '190ms' } as React.CSSProperties} className="animate-enter-up trade-form-section rounded-2xl p-5 sm:p-6">
           <div className="mb-5 flex items-start gap-3">
             <span className="glass-surface-subtle flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-semibold text-zinc-950 dark:text-white">
               03
@@ -409,7 +427,7 @@ export default function NewTradePage() {
           </label>
         </section>
 
-        <section style={{ '--delay': '250ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl p-5 sm:p-6">
+        <section style={{ '--delay': '250ms' } as React.CSSProperties} className="animate-enter-up trade-form-section rounded-2xl p-5 sm:p-6">
           <div className="mb-5 flex items-start gap-3">
             <span className="glass-surface-subtle flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-semibold text-zinc-950 dark:text-white">
               04
@@ -465,8 +483,15 @@ export default function NewTradePage() {
                   )}
                   <button
                     type="button"
-                    onClick={() => setAttachments((current) => current.filter((_, itemIndex) => itemIndex !== index))}
-                    className="absolute right-2 top-2 rounded-full bg-zinc-950/85 px-2.5 py-1 text-[10px] font-semibold text-white dark:bg-white/90 dark:text-zinc-950"
+                    onClick={() => {
+                      const removed = attachments[index];
+                      if (removed.type === 'image') {
+                        URL.revokeObjectURL(removed.preview);
+                        previewUrlsRef.current = previewUrlsRef.current.filter((url) => url !== removed.preview);
+                      }
+                      setAttachments((current) => current.filter((_, itemIndex) => itemIndex !== index));
+                    }}
+                    className="absolute right-2 top-2 rounded-full bg-zinc-950/85 px-2.5 py-1 text-[10px] font-semibold text-white transition hover:bg-zinc-800 dark:bg-white/90 dark:text-zinc-950 dark:hover:bg-zinc-200"
                   >
                     Remove
                   </button>

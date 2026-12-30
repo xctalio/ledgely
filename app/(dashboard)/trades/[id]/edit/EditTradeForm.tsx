@@ -4,13 +4,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { updateTradeForUser } from '../../actions';
-import { Trade, TradePosition, TradeResult } from '@/types/trade';
-
-function getResult(profit: number): TradeResult {
-  if (profit > 0.0001) return 'WIN';
-  if (profit < -0.0001) return 'LOSS';
-  return 'BE';
-}
+import { ResultBadge } from '@/components/ResultBadge';
+import { calculateR, formatR, resultFromProfit } from '@/lib/trade-metrics';
+import { Trade, TradePosition } from '@/types/trade';
 
 function toLocalDate(value: string) {
   const date = new Date(value);
@@ -56,7 +52,7 @@ export function EditTradeForm({ trade }: { trade: Trade }) {
         risk_percentage: numericRisk,
         pnl: numericPnl,
         profit_percentage: numericProfit,
-        result: getResult(numericProfit),
+        result: resultFromProfit(numericProfit),
         notes: notes.trim() || null,
       });
       router.push(`/trades/${trade.id}`);
@@ -70,23 +66,25 @@ export function EditTradeForm({ trade }: { trade: Trade }) {
 
   return (
     <div className="mx-auto max-w-3xl animate-in fade-in duration-300">
-      <div className="mb-6 border-b border-black/[0.08] pb-5 dark:border-white/[0.08]">
-        <Link href={`/trades/${trade.id}`} className="mb-3 inline-flex items-center gap-2 text-xs font-medium text-zinc-500 transition hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">
-          <span aria-hidden="true">←</span> Back to trade
-        </Link>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
-          Trade history
-        </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">
-          Edit {trade.pair}
-        </h1>
-        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-          Update the record while keeping its attachments.
-        </p>
+      <div className="trade-form-header mb-6 overflow-hidden rounded-2xl p-5 sm:p-6">
+        <div className="relative z-10">
+          <Link href={`/trades/${trade.id}`} className="mb-3 inline-flex items-center gap-2 text-xs font-medium text-zinc-500 transition hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">
+            <span aria-hidden="true">←</span> Back to trade
+          </Link>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-500">
+            Edit entry
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-[-0.035em] text-zinc-950 dark:text-white">
+            Edit {trade.pair}
+          </h1>
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            Update the record while keeping its attachments.
+          </p>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <section style={{ '--delay': '40ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl p-5 sm:p-6">
+        <section style={{ '--delay': '40ms' } as React.CSSProperties} className="animate-enter-up trade-form-section rounded-2xl p-5 sm:p-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Asset / pair
@@ -115,7 +113,7 @@ export function EditTradeForm({ trade }: { trade: Trade }) {
           </div>
         </section>
 
-        <section style={{ '--delay': '100ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl p-5 sm:p-6">
+        <section style={{ '--delay': '100ms' } as React.CSSProperties} className="animate-enter-up trade-form-section rounded-2xl p-5 sm:p-6">
           <div className="grid gap-4 sm:grid-cols-3">
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Risk %
@@ -130,9 +128,18 @@ export function EditTradeForm({ trade }: { trade: Trade }) {
               <input type="number" step="any" value={profit} onChange={(event) => setProfit(event.target.value)} required className="glass-input mt-2 w-full rounded-xl px-3.5 py-3 font-mono text-sm font-normal tracking-normal" />
             </label>
           </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-black/[0.07] pt-4 dark:border-white/[0.08]">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+              Preview
+            </span>
+            <ResultBadge result={resultFromProfit(Number(profit) || 0)} long />
+            <span className="glass-surface-subtle rounded-md px-2 py-1 font-mono text-[10px] font-semibold text-zinc-700 dark:text-zinc-200">
+              {formatR(calculateR(Number(profit) || 0, Number(risk) || 0))}
+            </span>
+          </div>
         </section>
 
-        <section style={{ '--delay': '160ms' } as React.CSSProperties} className="animate-enter-up glass-surface rounded-2xl p-5 sm:p-6">
+        <section style={{ '--delay': '160ms' } as React.CSSProperties} className="animate-enter-up trade-form-section rounded-2xl p-5 sm:p-6">
           <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
             Setup notes / reflection
             <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={5} className="glass-input mt-2 w-full resize-none rounded-xl px-3.5 py-3 text-sm font-normal normal-case tracking-normal" />

@@ -31,7 +31,7 @@ export default async function DashboardLayout({
 
       {/* Main Content Area */}
       <div className="relative z-10 flex-1 flex min-w-0 flex-col">
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <main className="flex-1 max-w-[88rem] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-5 sm:py-7">
           {children}
         </main>
       </div>

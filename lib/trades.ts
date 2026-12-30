@@ -1,12 +1,27 @@
 import { createClient } from './supabase/client';
+import { normalizeResult } from './trade-metrics';
 import { NewTradeInput, Trade, TradeStats } from '@/types/trade';
 
 const supabase = createClient();
 
+async function requireUserId(): Promise<string> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    throw new Error('Your session has expired. Please sign in again.');
+  }
+
+  return user.id;
+}
+
 export async function fetchTrades(): Promise<Trade[]> {
+  const userId = await requireUserId();
   const { data, error } = await supabase
     .from('trades')
     .select('*')
+    .eq('user_id', userId)
     .order('trade_date', { ascending: false });
 
   if (error) {
@@ -18,17 +33,11 @@ export async function fetchTrades(): Promise<Trade[]> {
 }
 
 export async function createTrade(input: NewTradeInput): Promise<Trade> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    throw new Error('Your session has expired. Please sign in again.');
-  }
+  const userId = await requireUserId();
 
   // The existing Supabase table uses the original journal column names.
   const databaseTrade = {
-    user_id: user.id,
+    user_id: userId,
     pair: input.pair,
     position: input.position,
     entry_price: input.entry_price || 0,
@@ -55,10 +64,12 @@ export async function createTrade(input: NewTradeInput): Promise<Trade> {
 }
 
 export async function deleteTrade(id: string): Promise<void> {
+  const userId = await requireUserId();
   const { error } = await supabase
     .from('trades')
     .delete()
-    .eq('id', id);
+    .eq('id', id)
+    .eq('user_id', userId);
 
   if (error) {
     console.error('Error deleting trade:', error);

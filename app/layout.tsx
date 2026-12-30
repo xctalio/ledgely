@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeInitializer } from "./theme-initializer";
@@ -26,6 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
+        <Script id="ledgely-theme-init" strategy="beforeInteractive">
+          {`try{var t=localStorage.getItem('ledgely-theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.remove('dark','light-theme');r.dataset.theme=d?'dark':'light';r.classList.add(d?'dark':'light-theme');r.style.colorScheme=d?'dark':'light';}catch(e){}`}
+        </Script>
         <ThemeInitializer />
         {children}
       </body>

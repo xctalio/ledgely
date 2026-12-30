@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { logout } from '@/app/(auth)/auth-actions';
@@ -17,7 +17,26 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [journalOpen, setJournalOpen] = useState(pathname.startsWith('/trades') || pathname.startsWith('/gallery'));
+  const isJournalSection = pathname.startsWith('/trades') || pathname.startsWith('/gallery');
+  const [journalOpen, setJournalOpen] = useState(true);
+
+  // Lock background scrolling and support Escape while the mobile drawer is open.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
   const navItems = [
     {
       href: '/dashboard',
@@ -76,22 +95,25 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
     setMobileMenuOpen(false);
   };
 
-  const isJournalActive = pathname.startsWith('/trades') || pathname.startsWith('/gallery');
-
   return (
     <>
       {/* ─── MOBILE TOP BAR ─── */}
-      <header className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 h-14 bg-white/75 dark:bg-black/65 backdrop-blur-2xl border-b border-black/[0.08] dark:border-white/[0.09]">
+      <header className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 h-16 bg-white/80 dark:bg-black/70 backdrop-blur-2xl border-b border-black/[0.06] dark:border-white/[0.08]">
         <Link href="/dashboard" className="flex items-center gap-2">
-          <BrandLogo size="sm" className="rounded-lg" />
-          <span className="text-base font-bold tracking-tight text-zinc-950 dark:text-white">Ledgely</span>
+          <BrandLogo size="sm" className="rounded-xl" />
+          <div>
+            <span className="block text-sm font-bold leading-none tracking-tight text-zinc-950 dark:text-white">Ledgely</span>
+            <span className="mt-1 block text-[9px] font-medium uppercase tracking-[0.16em] text-zinc-400">Trading journal</span>
+          </div>
         </Link>
 
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="glass-button p-2 rounded-xl"
-          aria-label="Toggle menu"
+          className="glass-button rounded-xl p-2"
+          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="dashboard-sidebar"
         >
           {mobileMenuOpen ? (
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -108,6 +130,7 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
       {/* ─── MOBILE OVERLAY BACKDROP ─── */}
       {mobileMenuOpen && (
         <div
+          aria-hidden="true"
           className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden animate-in fade-in duration-200"
           onClick={() => setMobileMenuOpen(false)}
         />
@@ -115,29 +138,30 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
 
       {/* ─── SIDEBAR CONTAINER (DESKTOP + MOBILE DRAWER) ─── */}
       <aside
+        id="dashboard-sidebar"
         className={`
           fixed md:sticky top-0 bottom-0 left-0 z-50
-          ${collapsed ? 'md:w-[76px]' : 'w-64 md:w-64'} h-screen
-          bg-white/78 dark:bg-black/60 md:bg-white/65 md:dark:bg-white/[0.03] backdrop-blur-2xl
-          border-r border-black/[0.08] dark:border-white/[0.09]
-          shadow-[8px_0_32px_rgba(0,0,0,0.03)] dark:shadow-[8px_0_40px_rgba(0,0,0,0.45)]
+          w-64 ${collapsed ? 'md:w-[76px]' : 'md:w-64'} h-screen
+          bg-white/88 dark:bg-[#09090b]/90 md:bg-white/72 md:dark:bg-[#09090b]/72 backdrop-blur-2xl
+          border-r border-black/[0.06] dark:border-white/[0.08]
+          shadow-[12px_0_38px_rgba(0,0,0,0.04)] dark:shadow-[12px_0_38px_rgba(0,0,0,0.38)]
           flex flex-col justify-between
           transition-[width,transform] duration-200 ease-out will-change-[width] overflow-visible
           ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
         `}
       >
         {/* TOP SECTION: BRAND & NAVIGATION */}
-        <div className="p-4 flex flex-col gap-6">
+        <div className="p-3.5 flex flex-col gap-5">
           {/* Logo & Brand Header */}
-          <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between'} px-2 pt-2`}>
+          <div className={`mx-1 flex h-12 items-center ${collapsed ? 'justify-center' : 'justify-between'} px-2`}>
             <Link href="/dashboard" className="flex items-center gap-2.5 group">
               <BrandLogo size="md" className="group-hover:scale-105 transition-transform" />
               <div className={`overflow-hidden transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0 pointer-events-none' : 'relative opacity-100'}`}>
                 <span className="text-base font-bold tracking-tight text-zinc-950 dark:text-white block leading-none">
                   Ledgely
                 </span>
-                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium tracking-wide">
-                  Trading Journal
+                <span className="mt-1 block text-[9px] text-zinc-400 dark:text-zinc-500 font-semibold uppercase tracking-[0.16em]">
+                  Trading journal
                 </span>
               </div>
             </Link>
@@ -157,7 +181,8 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="md:hidden p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
+              className="rounded-lg p-1.5 text-zinc-500 hover:bg-black/[0.05] hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/[0.08] dark:hover:text-white md:hidden"
+              aria-label="Close navigation menu"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -171,7 +196,7 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
               href="/trades/new"
               onClick={handleLinkClick}
               title={collapsed ? 'Log New Trade' : undefined}
-              className={`glass-sheen flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-semibold text-xs tracking-tight shadow-md shadow-black/10 dark:shadow-white/5 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 ${collapsed ? 'md:px-0' : ''}`}
+              className={`glass-sheen flex items-center justify-center gap-2 w-full py-3 px-3 rounded-xl bg-zinc-950 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-semibold text-xs tracking-tight shadow-[0_10px_24px_rgba(0,0,0,0.12)] dark:shadow-[0_10px_24px_rgba(255,255,255,0.07)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 ${collapsed ? 'md:px-0' : ''}`}
             >
               <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
@@ -183,7 +208,7 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
           </div>
 
           {/* Navigation Items */}
-          <nav className="flex flex-col gap-1 px-1">
+          <nav className="flex flex-col gap-1.5 px-1">
             <span className={`text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider px-3 mb-1 transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0 pointer-events-none' : 'relative opacity-100'}`}>
               Main Menu
             </span>
@@ -194,19 +219,23 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
                 return (
                   <div key={item.href} className="relative group">
                     <div
-                      className={`flex items-center rounded-xl border transition-all ${
-                        isJournalActive
-                          ? 'border-black/[0.08] bg-black/[0.055] text-zinc-950 shadow-sm dark:border-white/[0.12] dark:bg-white/[0.08] dark:text-white'
+                      className={`relative flex items-center overflow-hidden rounded-xl border transition-all ${
+                        isJournalSection
+                          ? 'border-black/[0.07] bg-zinc-950/[0.065] text-zinc-950 shadow-[0_8px_20px_rgba(0,0,0,0.04)] dark:border-white/[0.10] dark:bg-white/[0.075] dark:text-white'
                           : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'
                       }`}
                     >
+                      {isJournalSection && (
+                        <span className="absolute bottom-2 left-0 top-2 w-[2px] rounded-r-full bg-zinc-950 dark:bg-white" />
+                      )}
                       <Link
                         href={item.href}
                         onClick={handleLinkClick}
                         title={collapsed ? item.label : undefined}
-                        className={`flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-xs font-medium ${collapsed ? 'justify-center' : ''}`}
+                        aria-current={pathname === item.href ? 'page' : undefined}
+                        className={`flex min-w-0 flex-1 items-center gap-3 px-3 py-3 text-xs font-medium ${collapsed ? 'justify-center' : ''}`}
                       >
-                        <span className={`shrink-0 ${isJournalActive ? 'text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
+                        <span className={`shrink-0 ${isJournalSection ? 'text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
                           {item.icon}
                         </span>
                         <span className={`whitespace-nowrap transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0 pointer-events-none' : 'relative opacity-100 truncate'}`}>
@@ -216,8 +245,10 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
                       <button
                         type="button"
                         onClick={() => setJournalOpen(!journalOpen)}
-                        className={`mr-2 p-1 text-zinc-400 dark:text-zinc-500 hover:text-zinc-950 dark:hover:text-white ${collapsed ? 'hidden' : 'block'}`}
+                        className={`mr-2 p-1 text-zinc-400 hover:text-zinc-950 dark:text-zinc-500 dark:hover:text-white ${collapsed ? 'hidden' : 'block'}`}
                         aria-label="Toggle Trading Journal submenu"
+                        aria-expanded={journalOpen}
+                        aria-controls="journal-submenu"
                       >
                         <svg className={`w-3.5 h-3.5 transition-transform ${journalOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -225,10 +256,11 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
                       </button>
                     </div>
                     {journalOpen && !collapsed && (
-                      <div className="animate-enter-up ml-7 mt-1 border-l border-black/10 dark:border-white/10 pl-3 space-y-1">
+                      <div id="journal-submenu" className="animate-enter-up ml-7 mt-1 border-l border-black/10 dark:border-white/10 pl-3 space-y-1">
                         <Link
                           href="/trades"
                           onClick={handleLinkClick}
+                          aria-current={pathname === '/trades' ? 'page' : undefined}
                           className={`block rounded-lg px-3 py-2 text-xs transition ${
                             pathname === '/trades'
                               ? 'bg-black/[0.05] font-medium text-zinc-950 dark:bg-white/[0.08] dark:text-white'
@@ -240,6 +272,7 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
                         <Link
                           href="/trades/new"
                           onClick={handleLinkClick}
+                          aria-current={pathname === '/trades/new' ? 'page' : undefined}
                           className={`block rounded-lg px-3 py-2 text-xs transition ${
                             pathname === '/trades/new'
                               ? 'bg-black/[0.05] font-medium text-zinc-950 dark:bg-white/[0.08] dark:text-white'
@@ -251,6 +284,7 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
                         <Link
                           href="/gallery"
                           onClick={handleLinkClick}
+                          aria-current={pathname.startsWith('/gallery') ? 'page' : undefined}
                           className={`block rounded-lg px-3 py-2 text-xs transition ${
                             pathname.startsWith('/gallery')
                               ? 'bg-black/[0.05] font-medium text-zinc-950 dark:bg-white/[0.08] dark:text-white'
@@ -279,16 +313,18 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
                   href={item.href}
                   onClick={handleLinkClick}
                   title={collapsed ? item.label : undefined}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`
-                    group flex items-center gap-3 px-3 py-2.5 rounded-xl border text-xs font-medium transition-all duration-200
+                    group relative flex items-center gap-3 px-3 py-3 rounded-xl border text-xs font-medium transition-all duration-200
                     ${collapsed ? 'justify-center' : ''}
                     ${
                       isActive
-                        ? 'border-black/[0.08] bg-black/[0.055] text-zinc-950 font-semibold shadow-sm dark:border-white/[0.12] dark:bg-white/[0.08] dark:text-white'
+                        ? 'border-black/[0.07] bg-zinc-950/[0.065] text-zinc-950 font-semibold shadow-[0_8px_20px_rgba(0,0,0,0.04)] dark:border-white/[0.10] dark:bg-white/[0.075] dark:text-white'
                         : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'
                     }
                   `}
                 >
+                  {isActive && <span className="absolute bottom-2 left-0 top-2 w-[2px] rounded-r-full bg-zinc-950 dark:bg-white" />}
                   <span className={`shrink-0 transition-transform duration-200 group-hover:scale-110 ${isActive ? 'text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
                     {item.icon}
                   </span>
@@ -302,12 +338,12 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
         </div>
 
         {/* BOTTOM SECTION: USER PROFILE & LOGOUT */}
-        <div className="p-4 border-t border-black/[0.08] dark:border-white/[0.08]">
+        <div className="p-3.5 border-t border-black/[0.06] dark:border-white/[0.07]">
           <div className="flex flex-col gap-2">
             <div className={collapsed ? 'flex justify-center' : ''}>
               <ThemeToggle compact={collapsed} />
             </div>
-            <div className={`glass-surface-subtle flex items-center ${collapsed ? 'justify-center' : 'justify-between'} p-2 rounded-xl`}>
+            <div className={`glass-surface-subtle flex items-center ${collapsed ? 'justify-center' : 'justify-between'} p-2.5 rounded-2xl border-black/[0.05] dark:border-white/[0.07]`}>
               <div className="flex items-center gap-2.5 overflow-hidden">
                 <ProfileAvatar email={userEmail} initial={initial} />
                 <div className={`overflow-hidden transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0 pointer-events-none' : 'relative opacity-100'}`}>
@@ -324,7 +360,8 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
               <button
                 onClick={() => logout()}
                 title="Log out"
-                className={`p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 transition-opacity duration-150 ease-out ${collapsed ? 'pointer-events-none opacity-0 absolute' : 'opacity-100'}`}
+                aria-label="Log out"
+                className={`rounded-lg p-1.5 text-zinc-500 transition-opacity duration-150 ease-out hover:bg-rose-500/10 hover:text-rose-500 dark:text-zinc-400 ${collapsed ? 'pointer-events-none absolute opacity-0' : 'opacity-100'}`}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path

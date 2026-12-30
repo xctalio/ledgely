@@ -13,6 +13,7 @@ export interface Trade {
   pnl: number;
   risk_percentage?: number;
   profit_percentage?: number;
+  result_r?: number;
   result: TradeResult;
   notes?: string | null;
 }

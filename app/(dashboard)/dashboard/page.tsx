@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { ResultBadge } from '@/components/ResultBadge';
+import { formatR, getTradeR, normalizeResult } from '@/lib/trade-metrics';
 import { createClient } from '@/lib/supabase/server';
 
 export default async function DashboardPage() {
@@ -18,17 +20,16 @@ export default async function DashboardPage() {
   const totalTrades = allTrades.length;
 
   // 2. Calculate trading performance statistics
-  const wins = allTrades.filter((t) => t.result?.toLowerCase() === 'win').length;
-  const losses = allTrades.filter((t) => t.result?.toLowerCase() === 'loss').length;
-  const breakevens = allTrades.filter(
-    (t) => t.result?.toLowerCase() === 'breakeven' || t.result?.toLowerCase() === 'be'
-  ).length;
+  const normalizedResults = allTrades.map((trade) => normalizeResult(trade.result));
+  const wins = normalizedResults.filter((result) => result === 'WIN').length;
+  const losses = normalizedResults.filter((result) => result === 'LOSS').length;
+  const breakevens = normalizedResults.filter((result) => result === 'BE').length;
 
-  const totalR = allTrades.reduce((sum, t) => sum + (Number(t.result_r) || 0), 0);
+  const totalR = allTrades.reduce((sum, trade) => sum + getTradeR(trade), 0);
   const decisiveTrades = wins + losses;
   const winRate = decisiveTrades > 0 ? (wins / decisiveTrades) * 100 : 0;
   const avgR = totalTrades > 0 ? totalR / totalTrades : 0;
-  const isProfitable = totalR >= 0;
+  const isProfitable = totalR > 0;
 
   // Get the five most recent trades for the preview
   const recentTrades = allTrades.slice(0, 5);
@@ -37,7 +38,7 @@ export default async function DashboardPage() {
     .reverse()
     .reduce<number[]>((values, trade) => {
       const previous = values[values.length - 1] || 0;
-      values.push(previous + (Number(trade.result_r) || 0));
+      values.push(previous + getTradeR(trade));
       return values;
     }, []);
   const chartValues = performanceValues.length > 0 ? performanceValues : [0];
@@ -65,63 +66,79 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-5 animate-in fade-in duration-300">
-      <div className="flex flex-col gap-4 border-b border-black/[0.08] pb-5 dark:border-white/[0.08] sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 pb-1 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
-            Trading workspace
+          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-zinc-400 dark:text-zinc-500">
+            Workspace
           </p>
-          <h1 className="mt-1 text-xl font-semibold tracking-tight text-zinc-950 dark:text-white">
-            Dashboard
+          <h1 className="mt-1.5 text-2xl font-semibold tracking-[-0.035em] text-zinc-950 dark:text-white">
+            Good to see you, {username.split(' ')[0]}.
           </h1>
-          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Performance overview for {username}.
+          <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+            Your trading performance at a glance.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Link
             href="/trades/new"
-            className="glass-sheen inline-flex h-9 items-center gap-2 rounded-xl bg-zinc-950 px-3.5 text-xs font-semibold text-white shadow-md shadow-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:shadow-white/5 dark:hover:bg-zinc-200"
+            className="glass-sheen inline-flex h-10 items-center gap-2 rounded-xl bg-zinc-950 px-4 text-xs font-semibold text-white shadow-[0_10px_24px_rgba(0,0,0,0.14)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:shadow-[0_10px_24px_rgba(255,255,255,0.08)] dark:hover:bg-zinc-200"
           >
-            <span className="text-sm leading-none">+</span> New trade
+            <span className="text-base leading-none">+</span> Log trade
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {[
           {
             label: 'Net return',
-            value: `${totalR > 0 ? '+' : ''}${totalR.toFixed(2)}R`,
-            detail: `${avgR > 0 ? '+' : ''}${avgR.toFixed(2)}R average`,
+            value: formatR(totalR),
+            detail: `${formatR(avgR)} average per trade`,
+            accent: totalR > 0 ? 'up' : totalR < 0 ? 'down' : 'flat',
           },
           {
             label: 'Win rate',
             value: `${winRate.toFixed(1)}%`,
-            detail: `${wins} wins / ${losses} losses`,
+            detail: `${wins}W · ${losses}L · ${breakevens}BE`,
+            accent: winRate >= 50 ? 'up' : winRate > 0 ? 'down' : 'flat',
           },
           {
             label: 'Total trades',
             value: String(totalTrades),
-            detail: `${breakevens} breakeven`,
+            detail: totalTrades === 1 ? '1 position logged' : 'positions logged',
+            accent: 'flat',
           },
           {
             label: 'Win / loss',
-            value: losses > 0 ? (wins / losses).toFixed(2) : wins > 0 ? '∞' : '0.00',
-            detail: winRate >= 50 ? 'Above balance' : 'Needs review',
+            value: losses > 0 ? (wins / losses).toFixed(2) : wins > 0 ? '∞' : '—',
+            detail: decisiveTrades > 0 ? `${decisiveTrades} decisive trades` : 'No decisive trades yet',
+            accent: wins > losses ? 'up' : wins < losses ? 'down' : 'flat',
           },
         ].map((stat, index) => (
           <div
             key={stat.label}
             style={{ '--delay': `${index * 65}ms` } as React.CSSProperties}
-            className="animate-enter-up glass-surface glass-sheen min-h-28 rounded-2xl p-4 transition-all duration-300 hover:-translate-y-0.5"
+            className="dashboard-card animate-enter-up glass-surface glass-sheen group min-h-32 p-4 transition-all duration-300 hover:-translate-y-1 sm:p-5"
           >
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              {stat.label}
-            </p>
-            <p className="mt-3 font-mono text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white">
+            <div className="relative z-10 flex items-start justify-between gap-2">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                {stat.label}
+              </p>
+              <span
+                aria-hidden="true"
+                className={`mt-0.5 h-1.5 w-1.5 rounded-full ${
+                  stat.accent === 'up'
+                    ? 'bg-zinc-950 dark:bg-white'
+                    : stat.accent === 'down'
+                      ? 'bg-zinc-400 dark:bg-zinc-500'
+                      : 'bg-zinc-300 dark:bg-zinc-600'
+                }`}
+              />
+            </div>
+            <p className="relative z-10 mt-3 break-words font-mono text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white sm:text-[1.7rem]">
               {stat.value}
             </p>
-            <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">{stat.detail}</p>
+            <p className="relative z-10 mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">{stat.detail}</p>
           </div>
         ))}
       </div>
@@ -140,11 +157,24 @@ export default async function DashboardPage() {
                 Cumulative R from logged trades
               </p>
             </div>
-            <span className="glass-surface-subtle rounded-lg px-2.5 py-1 font-mono text-[10px] text-zinc-600 dark:text-zinc-300">
-              ALL TIME
-            </span>
+            <div className="text-right">
+              <span className="glass-surface-subtle rounded-lg px-2.5 py-1 font-mono text-[10px] font-semibold text-zinc-700 dark:text-zinc-200">
+                {formatR(totalR)}
+              </span>
+              <p className="mt-1.5 text-[9px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                All time
+              </p>
+            </div>
           </div>
-          <div className="mt-5 h-52 w-full">
+          <div className="relative mt-5 h-52 w-full">
+            {totalTrades === 0 && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-xl bg-white/45 px-4 text-center backdrop-blur-[2px] dark:bg-zinc-950/35">
+                <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">No performance data yet</p>
+                <p className="mt-1 max-w-[16rem] text-[11px] leading-5 text-zinc-500 dark:text-zinc-400">
+                  Log your first trade and your cumulative R curve will appear here.
+                </p>
+              </div>
+            )}
             <svg
               className="h-full w-full overflow-visible text-zinc-950 dark:text-white"
               viewBox="0 0 100 100"
@@ -158,8 +188,18 @@ export default async function DashboardPage() {
                   <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              <line x1="0" y1="22" x2="100" y2="22" stroke="currentColor" strokeOpacity="0.06" strokeWidth="0.4" />
-              <line x1="0" y1="57" x2="100" y2="57" stroke="currentColor" strokeOpacity="0.06" strokeWidth="0.4" />
+              {[22, 39.5, 57, 74.5].map((y) => (
+                <line
+                  key={y}
+                  x1="0"
+                  y1={y}
+                  x2="100"
+                  y2={y}
+                  stroke="currentColor"
+                  strokeOpacity="0.055"
+                  strokeWidth="0.4"
+                />
+              ))}
               <line
                 x1="0"
                 y1={zeroLine}
@@ -228,32 +268,48 @@ export default async function DashboardPage() {
               ['Wins', wins],
               ['Losses', losses],
               ['Breakeven', breakevens],
-            ].map(([label, value], index) => (
-              <div key={label}>
-                <div className="mb-1.5 flex justify-between text-[11px]">
-                  <span className="text-zinc-700 dark:text-zinc-300">{label}</span>
-                  <span className="font-mono text-zinc-500 dark:text-zinc-400">{value}</span>
+            ].map(([label, value], index) => {
+              const numericValue = Number(value);
+              const percentage = totalTrades ? (numericValue / totalTrades) * 100 : 0;
+
+              return (
+                <div key={label}>
+                  <div className="mb-1.5 flex items-center justify-between text-[11px]">
+                    <span className="text-zinc-700 dark:text-zinc-300">{label}</span>
+                    <span className="flex items-center gap-2 font-mono text-zinc-500 dark:text-zinc-400">
+                      <span>{numericValue}</span>
+                      <span className="w-9 text-right text-[10px] text-zinc-400 dark:text-zinc-500">
+                        {percentage.toFixed(0)}%
+                      </span>
+                    </span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
+                    <div
+                      className="animate-bar-grow h-full rounded-full bg-zinc-950 dark:bg-white"
+                      style={
+                        {
+                          width: `${percentage}%`,
+                          '--delay': `${240 + index * 90}ms`,
+                        } as React.CSSProperties
+                      }
+                    />
+                  </div>
                 </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
-                  <div
-                    className="animate-bar-grow h-full rounded-full bg-zinc-950 dark:bg-white"
-                    style={
-                      {
-                        width: `${totalTrades ? (Number(value) / totalTrades) * 100 : 0}%`,
-                        '--delay': `${240 + index * 90}ms`,
-                      } as React.CSSProperties
-                    }
-                  />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <div className="mt-7 border-t border-black/[0.08] pt-4 dark:border-white/[0.08]">
             <p className="text-[10px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
               Current read
             </p>
             <p className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
-              {isProfitable ? 'Account is trending positive.' : 'Review recent executions.'}
+              {totalTrades === 0
+                ? 'Log your first trade to build a performance read.'
+                : isProfitable
+                  ? 'Cumulative R is trending positive.'
+                  : totalR === 0
+                    ? 'Flat overall. Review your recent executions.'
+                    : 'Negative cumulative R. Review risk and execution.'}
             </p>
           </div>
         </section>
@@ -280,29 +336,35 @@ export default async function DashboardPage() {
           )}
         </div>
         {recentTrades.length === 0 ? (
-          <div className="px-5 py-12 text-center">
+          <div className="px-5 py-14 text-center">
             <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">No trades logged yet</p>
             <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
               Start by logging your first trade.
             </p>
+            <Link
+              href="/trades/new"
+              className="glass-sheen mt-5 inline-flex h-9 items-center rounded-xl bg-zinc-950 px-4 text-xs font-semibold text-white transition hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+            >
+              + Log your first trade
+            </Link>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[640px] text-left text-xs">
               <thead className="bg-black/[0.025] text-[10px] uppercase tracking-wider text-zinc-500 dark:bg-white/[0.03] dark:text-zinc-400">
                 <tr>
                   <th className="px-5 py-3">Date</th>
                   <th className="px-5 py-3">Pair</th>
                   <th className="px-5 py-3">Position</th>
-                  <th className="px-5 py-3 text-right">Entry</th>
+                  <th className="px-5 py-3 text-right">Risk</th>
                   <th className="px-5 py-3 text-center">Result</th>
                   <th className="px-5 py-3 text-right">Return</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
                 {recentTrades.map((trade) => {
-                  const result = trade.result?.toUpperCase() || 'BE';
-                  const numericR = Number(trade.result_r) || 0;
+                  const numericR = getTradeR(trade);
+                  const risk = trade.risk_percentage ?? trade.size;
                   return (
                     <tr
                       key={trade.id}
@@ -316,21 +378,28 @@ export default async function DashboardPage() {
                       </td>
                       <td className="px-5 py-3.5 font-semibold text-zinc-950 dark:text-white">
                         <Link href={`/trades/${trade.id}`} className="underline-offset-4 hover:underline">
-                          {trade.symbol || trade.pair || '-'}
+                          {trade.pair || '-'}
                         </Link>
                       </td>
-                      <td className="px-5 py-3.5 text-[11px]">{trade.direction?.toUpperCase() || 'LONG'}</td>
-                      <td className="px-5 py-3.5 text-right font-mono">
-                        {Number(trade.entry_price).toLocaleString()}
-                      </td>
-                      <td className="px-5 py-3.5 text-center">
-                        <span className="glass-surface-subtle rounded-md px-2 py-1 text-[10px] font-semibold text-zinc-700 dark:text-zinc-200">
-                          {result}
+                      <td className="px-5 py-3.5">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                          {trade.position === 'SHORT' ? '↓ Short' : '↑ Long'}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-right font-mono font-semibold text-zinc-950 dark:text-white">
-                        {numericR > 0 ? '+' : ''}
-                        {numericR}R
+                      <td className="px-5 py-3.5 text-right font-mono text-zinc-500 dark:text-zinc-400">
+                        {risk !== undefined && risk !== null ? `${risk}%` : '-'}
+                      </td>
+                      <td className="px-5 py-3.5 text-center">
+                        <ResultBadge result={trade.result} />
+                      </td>
+                      <td
+                        className={`px-5 py-3.5 text-right font-mono font-semibold ${
+                          numericR > 0
+                            ? 'text-zinc-950 dark:text-white'
+                            : 'text-zinc-500 dark:text-zinc-400'
+                        }`}
+                      >
+                        {formatR(numericR)}
                       </td>
                     </tr>
                   );
