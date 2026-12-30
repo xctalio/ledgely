@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ResultBadge } from '@/components/ResultBadge';
-import { formatR, getTradeR, normalizeResult } from '@/lib/trade-metrics';
+import { calculateR, formatR, normalizeResult } from '@/lib/trade-metrics';
 import { createClient } from '@/lib/supabase/server';
 
 export default async function DashboardPage() {
@@ -25,7 +25,10 @@ export default async function DashboardPage() {
   const losses = normalizedResults.filter((result) => result === 'LOSS').length;
   const breakevens = normalizedResults.filter((result) => result === 'BE').length;
 
-  const totalR = allTrades.reduce((sum, trade) => sum + getTradeR(trade), 0);
+  const totalR = allTrades.reduce(
+    (sum, trade) => sum + calculateR(trade.profit_percentage, trade.risk_percentage),
+    0
+  );
   const decisiveTrades = wins + losses;
   const winRate = decisiveTrades > 0 ? (wins / decisiveTrades) * 100 : 0;
   const avgR = totalTrades > 0 ? totalR / totalTrades : 0;
@@ -38,7 +41,7 @@ export default async function DashboardPage() {
     .reverse()
     .reduce<number[]>((values, trade) => {
       const previous = values[values.length - 1] || 0;
-      values.push(previous + getTradeR(trade));
+      values.push(previous + calculateR(trade.profit_percentage, trade.risk_percentage));
       return values;
     }, []);
   const chartValues = performanceValues.length > 0 ? performanceValues : [0];
@@ -356,15 +359,22 @@ export default async function DashboardPage() {
                   <th className="px-5 py-3">Date</th>
                   <th className="px-5 py-3">Pair</th>
                   <th className="px-5 py-3">Position</th>
-                  <th className="px-5 py-3 text-right">Risk</th>
+                  <th className="px-5 py-3 text-right">PnL</th>
                   <th className="px-5 py-3 text-center">Result</th>
                   <th className="px-5 py-3 text-right">Return</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
                 {recentTrades.map((trade) => {
-                  const numericR = getTradeR(trade);
-                  const risk = trade.risk_percentage ?? trade.size;
+                  const numericR = calculateR(trade.profit_percentage, trade.risk_percentage);
+                  const position = String(trade.position ?? '').trim().toUpperCase();
+                  const pnlValue = trade.pnl === null || trade.pnl === undefined ? NaN : Number(trade.pnl);
+                  const formattedPnl = Number.isFinite(pnlValue)
+                    ? `${pnlValue > 0 ? '+' : pnlValue < 0 ? '-' : ''}$${Math.abs(pnlValue).toLocaleString('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}`
+                    : '-';
                   return (
                     <tr
                       key={trade.id}
@@ -383,11 +393,17 @@ export default async function DashboardPage() {
                       </td>
                       <td className="px-5 py-3.5">
                         <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                          {trade.position === 'SHORT' ? '↓ Short' : '↑ Long'}
+                          {position === 'SHORT' ? '↓ SHORT' : position === 'LONG' ? '↑ LONG' : '-'}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-right font-mono text-zinc-500 dark:text-zinc-400">
-                        {risk !== undefined && risk !== null ? `${risk}%` : '-'}
+                      <td
+                        className={`px-5 py-3.5 text-right font-mono ${
+                          Number.isFinite(pnlValue) && pnlValue > 0
+                            ? 'text-zinc-950 dark:text-white'
+                            : 'text-zinc-500 dark:text-zinc-400'
+                        }`}
+                      >
+                        {formattedPnl}
                       </td>
                       <td className="px-5 py-3.5 text-center">
                         <ResultBadge result={trade.result} />

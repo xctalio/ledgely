@@ -17,8 +17,6 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const isJournalSection = pathname.startsWith('/trades') || pathname.startsWith('/gallery');
-  const [journalOpen, setJournalOpen] = useState(true);
 
   // Lock background scrolling and support Escape while the mobile drawer is open.
   useEffect(() => {
@@ -37,7 +35,7 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [mobileMenuOpen]);
-  const navItems = [
+  const mainNavItems = [
     {
       href: '/dashboard',
       label: 'Dashboard',
@@ -54,7 +52,7 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
     },
     {
       href: '/trades',
-      label: 'Trading Journal',
+      label: 'Trades',
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
@@ -67,26 +65,43 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
       ),
     },
     {
-      href: '/settings',
-      label: 'Settings',
+      href: '/gallery',
+      label: 'Gallery',
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeWidth={1.75}
-            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-          />
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.75}
-            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+            d="M4 5a2 2 0 012-2h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm0 10l4-4 3 3 2-2 5 5M15 8h.01"
           />
         </svg>
       ),
     },
   ];
+
+  const settingsItem = {
+    href: '/settings',
+    label: 'Settings',
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.75}
+          d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+        />
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.75}
+          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+        />
+      </svg>
+    ),
+  };
+
+  const isPathActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   const username = userName?.trim() || (userEmail ? userEmail.split('@')[0] : 'Trader');
   const initial = username.charAt(0).toUpperCase();
@@ -212,100 +227,8 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
             <span className={`text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider px-3 mb-1 transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0 pointer-events-none' : 'relative opacity-100'}`}>
               Main Menu
             </span>
-            {navItems.map((item) => {
-              const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
-
-              if (item.href === '/trades') {
-                return (
-                  <div key={item.href} className="relative group">
-                    <div
-                      className={`relative flex items-center overflow-hidden rounded-xl border transition-all ${
-                        isJournalSection
-                          ? 'border-black/[0.07] bg-zinc-950/[0.065] text-zinc-950 shadow-[0_8px_20px_rgba(0,0,0,0.04)] dark:border-white/[0.10] dark:bg-white/[0.075] dark:text-white'
-                          : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'
-                      }`}
-                    >
-                      {isJournalSection && (
-                        <span className="absolute bottom-2 left-0 top-2 w-[2px] rounded-r-full bg-zinc-950 dark:bg-white" />
-                      )}
-                      <Link
-                        href={item.href}
-                        onClick={handleLinkClick}
-                        title={collapsed ? item.label : undefined}
-                        aria-current={pathname === item.href ? 'page' : undefined}
-                        className={`flex min-w-0 flex-1 items-center gap-3 px-3 py-3 text-xs font-medium ${collapsed ? 'justify-center' : ''}`}
-                      >
-                        <span className={`shrink-0 ${isJournalSection ? 'text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
-                          {item.icon}
-                        </span>
-                        <span className={`whitespace-nowrap transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0 pointer-events-none' : 'relative opacity-100 truncate'}`}>
-                          {item.label}
-                        </span>
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => setJournalOpen(!journalOpen)}
-                        className={`mr-2 p-1 text-zinc-400 hover:text-zinc-950 dark:text-zinc-500 dark:hover:text-white ${collapsed ? 'hidden' : 'block'}`}
-                        aria-label="Toggle Trading Journal submenu"
-                        aria-expanded={journalOpen}
-                        aria-controls="journal-submenu"
-                      >
-                        <svg className={`w-3.5 h-3.5 transition-transform ${journalOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </button>
-                    </div>
-                    {journalOpen && !collapsed && (
-                      <div id="journal-submenu" className="animate-enter-up ml-7 mt-1 border-l border-black/10 dark:border-white/10 pl-3 space-y-1">
-                        <Link
-                          href="/trades"
-                          onClick={handleLinkClick}
-                          aria-current={pathname === '/trades' ? 'page' : undefined}
-                          className={`block rounded-lg px-3 py-2 text-xs transition ${
-                            pathname === '/trades'
-                              ? 'bg-black/[0.05] font-medium text-zinc-950 dark:bg-white/[0.08] dark:text-white'
-                              : 'text-zinc-500 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] hover:text-zinc-950 dark:hover:text-white'
-                          }`}
-                        >
-                          All Trades
-                        </Link>
-                        <Link
-                          href="/trades/new"
-                          onClick={handleLinkClick}
-                          aria-current={pathname === '/trades/new' ? 'page' : undefined}
-                          className={`block rounded-lg px-3 py-2 text-xs transition ${
-                            pathname === '/trades/new'
-                              ? 'bg-black/[0.05] font-medium text-zinc-950 dark:bg-white/[0.08] dark:text-white'
-                              : 'text-zinc-500 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] hover:text-zinc-950 dark:hover:text-white'
-                          }`}
-                        >
-                          New Trade
-                        </Link>
-                        <Link
-                          href="/gallery"
-                          onClick={handleLinkClick}
-                          aria-current={pathname.startsWith('/gallery') ? 'page' : undefined}
-                          className={`block rounded-lg px-3 py-2 text-xs transition ${
-                            pathname.startsWith('/gallery')
-                              ? 'bg-black/[0.05] font-medium text-zinc-950 dark:bg-white/[0.08] dark:text-white'
-                              : 'text-zinc-500 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.05] hover:text-zinc-950 dark:hover:text-white'
-                          }`}
-                        >
-                          Trade Gallery
-                        </Link>
-                      </div>
-                    )}
-                    {collapsed && (
-                      <div className="glass-surface animate-enter-scale absolute left-full top-0 z-50 ml-3 hidden w-40 rounded-xl p-2 group-hover:block">
-                        <p className="px-2 py-1 text-xs font-semibold text-zinc-950 dark:text-white">{item.label}</p>
-                        <Link href="/trades" className="mt-1 block rounded-lg px-2 py-1.5 text-xs text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] hover:text-zinc-950 dark:hover:text-white">All Trades</Link>
-                        <Link href="/trades/new" className="block rounded-lg px-2 py-1.5 text-xs text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] hover:text-zinc-950 dark:hover:text-white">New Trade</Link>
-                        <Link href="/gallery" className="block rounded-lg px-2 py-1.5 text-xs text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] hover:text-zinc-950 dark:hover:text-white">Trade Gallery</Link>
-                      </div>
-                    )}
-                  </div>
-                );
-              }
+            {mainNavItems.map((item) => {
+              const isActive = isPathActive(item.href);
 
               return (
                 <Link
@@ -337,12 +260,40 @@ export function DashboardSidebar({ userEmail, userName }: DashboardSidebarProps)
           </nav>
         </div>
 
-        {/* BOTTOM SECTION: USER PROFILE & LOGOUT */}
+        {/* BOTTOM SECTION: THEME, SETTINGS, USER PROFILE & LOGOUT */}
         <div className="p-3.5 border-t border-black/[0.06] dark:border-white/[0.07]">
           <div className="flex flex-col gap-2">
             <div className={collapsed ? 'flex justify-center' : ''}>
               <ThemeToggle compact={collapsed} />
             </div>
+            {(() => {
+              const isSettingsActive = isPathActive(settingsItem.href);
+              return (
+                <Link
+                  href={settingsItem.href}
+                  onClick={handleLinkClick}
+                  title={collapsed ? settingsItem.label : undefined}
+                  aria-current={isSettingsActive ? 'page' : undefined}
+                  className={`
+                    group relative flex items-center gap-3 px-3 py-3 rounded-xl border text-xs font-medium transition-all duration-200
+                    ${collapsed ? 'justify-center' : ''}
+                    ${
+                      isSettingsActive
+                        ? 'border-black/[0.07] bg-zinc-950/[0.065] text-zinc-950 font-semibold shadow-[0_8px_20px_rgba(0,0,0,0.04)] dark:border-white/[0.10] dark:bg-white/[0.075] dark:text-white'
+                        : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.05]'
+                    }
+                  `}
+                >
+                  {isSettingsActive && <span className="absolute bottom-2 left-0 top-2 w-[2px] rounded-r-full bg-zinc-950 dark:bg-white" />}
+                  <span className={`shrink-0 transition-transform duration-200 group-hover:scale-110 ${isSettingsActive ? 'text-zinc-950 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
+                    {settingsItem.icon}
+                  </span>
+                  <span className={`whitespace-nowrap transition-opacity duration-150 ease-out ${collapsed ? 'absolute opacity-0 pointer-events-none' : 'relative opacity-100'}`}>
+                    {settingsItem.label}
+                  </span>
+                </Link>
+              );
+            })()}
             <div className={`glass-surface-subtle flex items-center ${collapsed ? 'justify-center' : 'justify-between'} p-2.5 rounded-2xl border-black/[0.05] dark:border-white/[0.07]`}>
               <div className="flex items-center gap-2.5 overflow-hidden">
                 <ProfileAvatar email={userEmail} initial={initial} />
