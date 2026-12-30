@@ -24,9 +24,17 @@ CREATE POLICY "Users can view their own trade attachments"
 DROP POLICY IF EXISTS "Users can insert their own trade attachments" ON public.trade_attachments;
 CREATE POLICY "Users can insert their own trade attachments"
   ON public.trade_attachments FOR INSERT
-  WITH CHECK (auth.uid() = user_id);
+  WITH CHECK (
+    auth.uid() = user_id
+    AND EXISTS (
+      SELECT 1
+      FROM public.trades
+      WHERE trades.id = trade_id
+        AND trades.user_id = auth.uid()
+    )
+  );
 
-DROP POLICY IF EXISTS "Users can delete tjheir own trade attachments" ON public.trade_attachments;
+DROP POLICY IF EXISTS "Users can delete their own trade attachments" ON public.trade_attachments;
 CREATE POLICY "Users can delete their own trade attachments"
   ON public.trade_attachments FOR DELETE
   USING (auth.uid() = user_id);

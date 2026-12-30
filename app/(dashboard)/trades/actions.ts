@@ -69,7 +69,6 @@ export async function updateTradeForUser(input: UpdateTradeInput) {
       pair: input.pair,
       position: input.position,
       trade_date: input.trade_date,
-      size: input.risk_percentage,
       risk_percentage: input.risk_percentage,
       pnl: input.pnl,
       profit_percentage: input.profit_percentage,

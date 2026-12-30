@@ -1,6 +1,6 @@
 import { createClient } from './supabase/client';
 import { normalizeResult } from './trade-metrics';
-import { NewTradeInput, Trade, TradeStats } from '@/types/trade';
+import { Trade, TradeStats } from '@/types/trade';
 
 const supabase = createClient();
 
@@ -30,37 +30,6 @@ export async function fetchTrades(): Promise<Trade[]> {
   }
 
   return (data as Trade[]) || [];
-}
-
-export async function createTrade(input: NewTradeInput): Promise<Trade> {
-  const userId = await requireUserId();
-
-  // The existing Supabase table uses the original journal column names.
-  const databaseTrade = {
-    user_id: userId,
-    pair: input.pair,
-    position: input.position,
-    entry_price: input.entry_price || 0,
-    exit_price: input.exit_price || 0,
-    size: input.size || 0,
-    pnl: input.pnl,
-    result: input.result,
-    notes: input.notes ?? null,
-    trade_date: input.trade_date,
-  };
-
-  const { data, error } = await supabase
-    .from('trades')
-    .insert([databaseTrade])
-    .select()
-    .single();
-
-  if (error) {
-    console.error('Error creating trade:', error.message, error.details, error.hint);
-    throw new Error(error.message || 'Unable to save trade. Check your Supabase table schema.');
-  }
-
-  return data as Trade;
 }
 
 export async function deleteTrade(id: string): Promise<void> {

@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ledgely
 
-## Getting Started
+Simple trading journal web app to log trades, track performance statistics, and store chart screenshots or reference links.
 
-First, run the development server:
+## Tech Stack
+
+- Next.js (App Router) & TypeScript
+- Tailwind CSS
+- Supabase Auth, PostgreSQL (with Row Level Security), and Storage
+
+## Environment Variables
+
+Create a `.env.local` file in the project root with these variables:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_SITE_URL` (optional, used for password reset redirect URL; defaults to `http://localhost:3000`)
+
+## Database Setup (Supabase)
+
+Run the SQL scripts in the Supabase SQL Editor in order:
+
+1. `supabase/schema.sql` — creates `public.trades` (and `public.trade_reviews`), indexes, RLS policies, and `updated_at` triggers without dropping existing tables.
+2. `supabase/trade-attachments.sql` — creates `public.trade_attachments`, its RLS policies (scoped per user and owned `trade_id`), and the private `trade-attachments` Storage bucket policies.
+
+> For older databases missing `user_id`, `risk_percentage`, or `profit_percentage`, `supabase/trades-user-id.sql` is also available (these columns are already covered by `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` in `supabase/schema.sql`).
+
+## Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` — start the development server
+- `npm run build` — create a production build
+- `npm run start` — run the production server
+- `npm run lint` — run ESLint
